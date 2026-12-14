@@ -140,7 +140,11 @@ Select **Stats** at the bottom of the expanded timer to see today's totals, the 
 
 Each focus period belongs to the DSH session and workspace selected when it starts. Switching workspaces or resuming a paused timer preserves that choice. Only completed focus periods count, using the local date of the original deadline. Pauses, breaks, resets and skips add no time. The timer also works without an active session.
 
-The browser stores session IDs, titles, project names and daily totals for this DSH origin. The plugin does not read chat messages. Tabs at the same origin share the last 365 days of detail and cumulative totals. Clearing site data removes them. Previous completion counts carry over, and time tracking starts with this update.
+Desktop and web share statistics when both run the updated plugin with the same `DSH_HOME`. Opening the timer or statistics panel refreshes the totals from the host. Each client keeps its own timer and long-break cycle.
+
+The host saves statistics in `$DSH_HOME/storages/pomodoro/stats.sqlite`, under `~/.dsh/storages/pomodoro/` by default. It groups counts and durations by day and session, retaining dates, session IDs, titles and project names for 365 days. All-time counts and durations persist. The plugin does not read chat messages.
+
+After upgrading, reopen the desktop app and each web address in the browser you previously used. Existing statistics are imported automatically. Older counts without recorded durations add no time. If syncing fails, the client keeps pending records and retries on reconnection or when you reopen the panel. **Wait for sync before clearing site data.** Synced statistics stay on the host.
 
 ## Settings and Notifications
 
@@ -236,7 +240,8 @@ The project has no build step: `lib/client.js` is the browser bundle that is pub
 
 | Path | Responsibility |
 |---|---|
-| `lib/index.js` | Node/Cordis entry point, official settings section, and the read-only config fallback channel (GET route on current hosts / loopback RPC on older hosts) |
+| `lib/index.js` | Node/Cordis entry point, official settings section, read-only config fallback and statistics sync |
+| `lib/focus-stats.js` | Host SQLite storage, deduplication and daily totals for the last 365 days |
 | `lib/migrate-settings.js` | Restricted legacy settings reads, validation, and one-time migration |
 | `lib/client.js` | Browser timer engine, React UI, slot registration, locale messages, and settings synchronization |
 | `assets/sounds/deep-ding.mp3` | Source for the CC0 completion sound; its runtime bytes are embedded in the client bundle |

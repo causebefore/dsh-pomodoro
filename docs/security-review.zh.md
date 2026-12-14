@@ -27,7 +27,8 @@ node scripts/security-scan.mjs
 
 ### L2 契约面人工核对（发布前，或 L1 规则覆盖不到的变更）
 
-- [ ] 新增/修改 RPC 端点：`/pomodoro` 仅暴露只读 `config.read`，返回的六个计时字段均为非敏感配置；不新增写端点，设置写入经旧版 settingsScope 或新版 configForms（revision 乐观锁）落到宿主设置服务；旧设置迁移只经 configEditor 的锁内编辑。
+- [ ] 配置读取保持只读。设置写入由 settingsScope 或 configForms 完成，旧设置迁移使用 configEditor 的锁内编辑。
+- [ ] 统计同步仅使用宿主注册的同源 POST `/api/pomodoro/stats` 或老宿主回环 RPC `stats.sync`。检查批次、日期、会话字段及数值校验，确认写入位置固定在宿主的 `storages/pomodoro/stats.sqlite`，接口不接受文件路径或对话正文。
 - [ ] 新增浏览器能力（通知/音频/存储之外的新 API）：确认有用户授权门（如 `Notification.requestPermission`），无静默触发。
 - [ ] 设置文案与帮助文本不出现真实路径外的敏感信息。
 
@@ -69,7 +70,8 @@ node lib/bin.js --full <本仓库路径>
 
 | 命中 | 位置 | 甄别 |
 | --- | --- | --- |
-| `net/browser-egress`：fetch 调用 | `lib/client.js` `fetch("/api/pomodoro/config")` | 降级配置通道：同源相对路径只读 GET，读取本插件在宿主注册的 fetch 路由，无任何外部出口；扫描器按字面量窄豁免，其他 fetch 仍 FAIL |
+| `net/browser-egress` 同源请求 | `lib/client.js` | 只放行 GET `/api/pomodoro/config` 与 POST `/api/pomodoro/stats` 两个固定调用。前者返回配置，后者只同步本插件统计 |
+| `fs/node-module` 和 `cred/access` | `lib/focus-stats.js` | 只放行创建插件目录的 `mkdirSync` 导入和读取旧宿主 `DSH_HOME` 的固定语句。新版优先使用 `profileContext.home` |
 | `exfil-secrets`：credential-style 名称 | `lib/index.js` `describe({ redactSecrets: true })` | 参数名是宿主 settings API 的脱敏开关，该文件零网络代码 |
 | `obfuscation`：base64 解码 | `lib/client.js` `COMPLETION_SOUND_BASE64` + `atob` | 内嵌完成提示音，9.6KB MP3（ID3 头校验），WebAudio 本地播放，无网络 |
 | `exfil-combo`：读凭据+网络请求 | 全目录组合判定 | 跨文件拼接的产物：凭据词来自上一条参数名，网络代码位于 vendor/测试，发布文件内不存在该组合 |

@@ -36,7 +36,7 @@ test("专注绑定开始时的主会话，切换项目后暂停和继续沿用�
   assert.equal(view.root.findByProps({ className: "pomo-context" }).children[0], "Project A · Task A");
   env.advance(55000);
   await act(async () => { await tab.api.reconcile(); });
-  assert.deepEqual(env.read().stats.rows[0].task, { id: "A", title: "Task A", project: "Project A" });
+  assert.deepEqual(env.read().pendingStats[0].rows[0].task, { id: "A", title: "Task A", project: "Project A" });
   await act(async () => { await engine.skip(); await engine.toggleRun(); });
   assert.equal(env.read().task.id, "B");
 });
