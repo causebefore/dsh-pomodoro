@@ -19,6 +19,26 @@ async function waitUntilReady(environment, tab) {
   await environment.flush();
 }
 
+test("小窗口默认迷你，手动选择的布局在刷新后优先", async () => {
+  const environment = createSharedEnvironment();
+  const first = environment.createTab({ smallWindow: true });
+  await waitUntilReady(environment, first);
+  assert.equal(first.api.engine.get().compact, true);
+  first.api.engine.toggleCompact();
+  first.dispose();
+
+  const second = environment.createTab({ smallWindow: true });
+  await waitUntilReady(environment, second);
+  assert.equal(second.api.engine.get().compact, false);
+  second.api.engine.toggleCompact();
+  second.dispose();
+
+  const wide = environment.createTab();
+  await waitUntilReady(environment, wide);
+  assert.equal(wide.api.engine.get().compact, true);
+  wide.dispose();
+});
+
 test("move 后防抖窗口内不落盘，窗口到期写一次", async () => {
   const environment = createSharedEnvironment(100000);
   const tab = environment.createTab({ debugFocusMs: 25000, debugBreakMs: 5000 });
