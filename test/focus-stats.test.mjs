@@ -10,8 +10,8 @@ async function mountPanel(testContext, env, initial, options = {}) {
   const tab = env.createTab({ react: React, modernSettings: true, debugFocusMs: 60000, ...options });
   await env.flush();
   const slot = env.slotRegistrations.find((entry) => entry.id === "pomodoro.panel");
-  const render = (id, legacy = false) => slot.render({
-    t,
+  const render = (id, legacy = false, translate = t) => slot.render({
+    t: translate,
     useSessions: (select) => select({
       byId: { [id]: { id, title: "Task " + id, retainedBy: legacy ? {} : { mainView: 1 } } },
       current: legacy ? id : undefined,
@@ -54,6 +54,26 @@ test("首次查询返回前显示加载状态，有记录时不闪现首次使�
   });
   assert.equal(view.root.findAllByProps({ className: "pomo-metrics" }).length, 1);
   assert.equal(view.root.findAllByProps({ className: "pomo-first" }).length, 0);
+});
+
+test("默认项目和同名的自定义项目在切换语言后仍保持两组", async (tc) => {
+  const env = createSharedEnvironment(new Date(2026, 11, 14, 8).getTime());
+  const rows = ["default-workspace", "默认工作区"].map((project, i) => ({
+    day: "2026-12-14", count: 1, ms: 60000, task: { id: String(i), title: "Test", project },
+  }));
+  const { view, render } = await mountPanel(tc, env, "A", {
+    fetch: async () => ({ status: 200, json: async () => ({ value: { count: 2, ms: 120000, rows } }) }),
+  });
+  await act(async () => { view.root.findByProps({ className: "pomo-summary" }).props.onClick(); });
+  for (const name of ["默认工作区", "Default workspace"]) {
+    const translate = (key) => key === "stats.defaultProject" ? name : key;
+    await act(async () => { view.update(render("A", false, translate)); });
+    const groups = view.root.findAllByProps({ className: "pomo-group" });
+    assert.equal(groups.length, 2);
+    const labels = groups.map((group) => group.findByType("summary").findAllByType("span")[0].children[0]);
+    assert.deepEqual(labels, [name === "默认工作区" ? "default-workspace" : name, "默认工作区"]);
+    assert.deepEqual(groups.map((group) => group.findAllByType("li").length), [1, 1]);
+  }
 });
 
 test("无记录时显示首次使用提示，返回计时器不启动计时", async (tc) => {
