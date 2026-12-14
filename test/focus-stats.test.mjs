@@ -6,8 +6,8 @@ import { createSharedEnvironment, runtimeSnapshot } from "./helpers/client-harne
 
 const t = (key, params = {}) => key + Object.values(params).join(" ");
 
-async function mountPanel(testContext, env, initial) {
-  const tab = env.createTab({ react: React, modernSettings: true, debugFocusMs: 60000 });
+async function mountPanel(testContext, env, initial, options = {}) {
+  const tab = env.createTab({ react: React, modernSettings: true, debugFocusMs: 60000, ...options });
   await env.flush();
   const slot = env.slotRegistrations.find((entry) => entry.id === "pomodoro.panel");
   const render = (id, legacy = false) => slot.render({
@@ -24,6 +24,37 @@ async function mountPanel(testContext, env, initial) {
   testContext.after(() => { act(() => view.unmount()); tab.dispose(); });
   return { tab, view, render };
 }
+
+test("表盘按本端完成次数显示轮次，跳过不进位，重置仅在计时开始后可用", async (tc) => {
+  const env = createSharedEnvironment();
+  const { tab, view } = await mountPanel(tc, env, "A", { settingsRead: { longBreakEvery: 2 } });
+  const round = () => view.root.findByProps({ className: "pomo-round" }).children.join("");
+  const reset = () => view.root.findAllByType("button").find((button) => button.children.includes("action.reset"));
+  assert.match(round(), /1\/2/);
+  assert.equal(reset().props.disabled, true);
+  await act(async () => { await tab.api.engine.skip(); await tab.api.engine.skip(); });
+  assert.match(round(), /1\/2/);
+  await act(async () => { await tab.api.engine.toggleRun(); });
+  assert.equal(reset().props.disabled, false);
+  env.advance(60000);
+  await act(async () => { await tab.api.reconcile(); await tab.api.engine.skip(); });
+  assert.match(round(), /2\/2/);
+  assert.equal(reset().props.disabled, true);
+});
+
+test("无记录时显示首次使用提示，返回计时器不启动计时", async (tc) => {
+  const env = createSharedEnvironment();
+  const { tab, view } = await mountPanel(tc, env, "A", {
+    fetch: async () => ({ status: 200, json: async () => ({ value: { count: 0, ms: 0, rows: [] } }) }),
+  });
+  await act(async () => { view.root.findByProps({ className: "pomo-summary" }).props.onClick(); });
+  assert.equal(view.root.findAllByProps({ className: "pomo-metrics" }).length, 0);
+  const back = view.root.findByProps({ className: "pomo-first" }).findByType("button");
+  act(() => back.props.onClick());
+  assert.equal(view.root.findAllByType("dialog").length, 0);
+  assert.equal(tab.api.engine.get().open, true);
+  assert.equal(tab.api.engine.get().running, false);
+});
 
 test("专注绑定开始时的主会话，切换项目后暂停和继续沿用原归属", async (tc) => {
   const env = createSharedEnvironment(new Date(2026, 11, 14, 9).getTime());
