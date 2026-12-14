@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
 import { act, create } from "react-test-renderer";
-import { createSharedEnvironment, Deferred, runtimeSnapshot } from "./helpers/client-harness.mjs";
+import { createSharedEnvironment, Deferred } from "./helpers/client-harness.mjs";
 
 const t = (key, params = {}) => key + Object.values(params).join(" ");
 
@@ -109,13 +109,15 @@ test("专注绑定开始时的主会话，切换项目后暂停和继续沿用�
 test("热力图覆盖近 365 个本地日期，按日汇总多个会话并排除过期数据", async (tc) => {
   const now = new Date(2024, 2, 1, 8).getTime();
   const env = createSharedEnvironment(now);
-  env.seedLegacy(runtimeSnapshot({ updatedAt: now, stats: { ms: 240000, rows: [
+  const rows = [
     { day: "2023-03-02", count: 1, ms: 60000, task: null },
     { day: "2024-02-29", count: 1, ms: 60000, task: null },
     { day: "2024-03-01", count: 1, ms: 60000, task: null },
     { day: "2024-03-01", count: 1, ms: 60000, task: { id: "x", title: "Task", project: "Demo" } },
-  ] } }));
-  const { view } = await mountPanel(tc, env, "A");
+  ];
+  const { view } = await mountPanel(tc, env, "A", {
+    fetch: async () => ({ status: 200, json: async () => ({ value: { count: 4, ms: 240000, rows } }) }),
+  });
   await act(async () => { view.root.findByProps({ className: "pomo-summary" }).props.onClick(); });
   const cells = view.root.findAll((node) => node.props?.["data-day"] !== undefined);
   assert.equal(cells.length, 365);

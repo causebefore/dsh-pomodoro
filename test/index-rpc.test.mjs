@@ -290,10 +290,13 @@ test("同一 DSH_HOME 的 POST 与回环 RPC 共享统计，重复写入仅记�
   const post = (batches) => route.fetch(new Request("http://localhost" + route.path, {
     method: "POST", body: JSON.stringify(batches),
   }));
-  const batch = { id: "import", count: 3, ms: 0, rows: [] };
+  const day = new Date().toISOString().slice(0, 10);
+  const rows = [{ day, task: null, count: 3, ms: 180000 }];
+  const batch = { id: "a", count: 3, ms: 180000, rows };
+  assert.equal((await post([{ id: "import", count: 3, ms: 0, rows: [] }])).status, 400);
   const response = await post([batch]);
   assert.equal(response.headers.get("cache-control"), "private, no-store");
-  assert.deepEqual(await response.json(), { ok: true, value: { count: 3, ms: 0, rows: [] } });
+  assert.deepEqual(await response.json(), { ok: true, value: { count: 3, ms: 180000, rows } });
   const rpc = rpcOf(desktop.captured);
   assert.equal((await rpc("stats.sync", { batches: [batch, { ...batch, id: "b" }] })).value.count, 6);
   assert.equal((await post([{ ...batch, id: "c" }, { ...batch, count: -1 }])).status, 400);

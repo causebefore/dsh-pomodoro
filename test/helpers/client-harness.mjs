@@ -124,6 +124,7 @@ export function createSharedEnvironment(initialNow = 100000) {
 
     const localStorage = {
       getItem(key) {
+        if (options.storageGetError) throw new Error("getItem unavailable");
         return storageData.has(key) ? storageData.get(key) : null;
       },
       setItem(key, value) {
@@ -176,7 +177,10 @@ export function createSharedEnvironment(initialNow = 100000) {
     };
 
     const window = {
-      localStorage,
+      get localStorage() {
+        if (options.storageAccessError) throw new Error("storage unavailable");
+        return localStorage;
+      },
       focus() { emit(windowListeners, "focus"); },
       matchMedia: () => ({ matches: !!options.smallWindow, addEventListener() {}, removeEventListener() {} }),
       navigator: { locks: options.withLocks === false ? undefined : lockManager },
@@ -443,7 +447,6 @@ export function createSharedEnvironment(initialNow = 100000) {
     setNow(value) { now = value; },
     advance(ms) { now += ms; },
     seed(snapshot) { storageData.set(RUNTIME_STORAGE_KEY, JSON.stringify(snapshot)); },
-    seedLegacy(snapshot) { storageData.set("dsh-pomodoro.runtime.v1", JSON.stringify({ ...snapshot, version: 1 })); },
     seedRaw(raw) { storageData.set(RUNTIME_STORAGE_KEY, raw); },
     seedKey(key, raw) { storageData.set(key, raw); },
     readKey(key) {
