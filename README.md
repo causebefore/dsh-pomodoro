@@ -161,7 +161,7 @@ Desktop and web share statistics when both run the updated plugin with the same 
 
 The host saves statistics in `$DSH_HOME/storages/pomodoro/stats.sqlite`, under `~/.dsh/storages/pomodoro/` by default. It groups counts and durations by day and session, retaining dates, session IDs, titles and project names for 365 days. All-time counts and durations persist. The plugin does not read chat messages.
 
-After upgrading, close tabs running the old version. Reopen the desktop app and each web address in the browser you previously used. Each client imports its history the first time it loads the new version. Older counts without recorded durations add no time.
+**Upgrading from v0.5.x or earlier** — Finish any active timer before upgrading. Focus statistics start at zero in v0.6.0. Previous timer progress and completion counts are discarded. Your durations, reminders and other settings are preserved.
 
 If syncing fails, the client keeps pending records and retries on reconnection or when you reopen the panel. If you see **Unsaved statistics**, keep the page open, restore browser storage and reopen the statistics panel. **Wait for sync before clearing site data.** Synced statistics stay on the host.
 
