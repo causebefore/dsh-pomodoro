@@ -7,6 +7,8 @@ const RUNTIME_STORAGE_KEY = "dsh-pomodoro.runtime.v1";
 const DEFAULT_SETTINGS = {
   focusMinutes: 25,
   breakMinutes: 5,
+  longBreakMinutes: 15,
+  longBreakEvery: 4,
   autoStartBreaks: true,
   autoStartFocus: false,
   completionSound: false,

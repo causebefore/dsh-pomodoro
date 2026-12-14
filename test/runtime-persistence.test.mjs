@@ -356,3 +356,31 @@ test("损坏或不兼容快照会安全回退，后续操作仍可重新持久�
     tab.dispose();
   }
 });
+
+test("每四次自然完成进入长休息，跳过不推进轮数，刷新保留长休息", async () => {
+  const env = createSharedEnvironment();
+  const tab = env.createTab({ debugFocusMs: 1000, debugBreakMs: 2000 });
+  await waitUntilReady(env, tab);
+  const engine = tab.api.engine;
+  await engine.skip();
+  await engine.skip();
+  for (let i = 1; i <= 4; i++) {
+    await engine.toggleRun();
+    env.advance(1000);
+    await tab.api.reconcile();
+    assert.equal(env.read().pomos, i);
+    assert.equal(env.read().phase, i === 4 ? "longBreak" : "break");
+    assert.equal(env.read().totalMs, i === 4 ? 900000 : 2000);
+    if (i < 4) await engine.skip();
+  }
+  tab.dispose();
+  env.advance(45000);
+  const restored = env.createTab();
+  await waitUntilReady(env, restored);
+  assert.equal(restored.api.engine.get().remainingMs, 855000);
+  env.advance(855000);
+  await restored.api.reconcile();
+  assert.equal(env.read().phase, "focus");
+  assert.equal(env.read().pomos, 4);
+  restored.dispose();
+});

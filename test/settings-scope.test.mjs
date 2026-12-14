@@ -6,6 +6,8 @@ import { createSharedEnvironment } from "./helpers/client-harness.mjs";
 const VALUE = {
   focusMinutes: 50,
   breakMinutes: 10,
+  longBreakMinutes: 25,
+  longBreakEvery: 3,
   autoStartBreaks: false,
   autoStartFocus: true,
   completionSound: true,
@@ -22,7 +24,7 @@ async function readyTab(options = {}) {
   return { environment, tab };
 }
 
-test("官方 settingsScope：保存六个字段并发布 user 层", async () => {
+test("官方 settingsScope：保存八个字段并发布 user 层", async () => {
   const { tab } = await readyTab();
   const initial = tab.api.settings.getSnapshot();
   assert.equal(initial.status, "ready");
@@ -30,7 +32,7 @@ test("官方 settingsScope：保存六个字段并发布 user 层", async () => 
 
   await tab.api.settings.save(VALUE, initial.revision);
   const saved = tab.api.settings.getSnapshot();
-  assert.equal(saved.revision, 7);
+  assert.equal(saved.revision, 9);
   assert.deepEqual(saved.value, VALUE);
   assert.deepEqual(saved.user, VALUE);
   tab.dispose();
@@ -39,13 +41,15 @@ test("官方 settingsScope：保存六个字段并发布 user 层", async () => 
 test("官方 settingsScope：清除覆盖后重新继承组合默认值", async () => {
   const { tab } = await readyTab();
   await tab.api.settings.save(VALUE, 1);
-  await tab.api.settings.reset(7);
+  await tab.api.settings.reset(9);
   const reset = tab.api.settings.getSnapshot();
-  assert.equal(reset.revision, 13);
+  assert.equal(reset.revision, 17);
   assert.deepEqual(reset.user, {});
   assert.deepEqual(reset.value, {
     focusMinutes: 25,
     breakMinutes: 5,
+    longBreakMinutes: 15,
+    longBreakEvery: 4,
     autoStartBreaks: true,
     autoStartFocus: false,
     completionSound: false,
@@ -59,7 +63,7 @@ test("官方 settingsScope：陈旧 revision 在写入前报告冲突", async ()
   await tab.api.settings.save(VALUE, 1);
   await assert.rejects(
     () => tab.api.settings.save({ ...VALUE, focusMinutes: 60 }, 1),
-    (error) => error?.code === "SETTINGS_CONFLICT" && error.expected === 1 && error.actual === 7,
+    (error) => error?.code === "SETTINGS_CONFLICT" && error.expected === 1 && error.actual === 9,
   );
   tab.dispose();
 });
@@ -151,13 +155,13 @@ test("只读 settingsScope 拒绝保存", async () => {
 });
 
 for (const modernSettings of [true]) {
-  test("configForms：六字段一次原子保存，清除也只提交一次", async () => {
+  test("configForms：八字段一次原子保存，清除也只提交一次", async () => {
     const { tab } = await readyTab({ modernSettings });
     await tab.api.settings.save(VALUE, 1);
     assert.deepEqual(tab.api.settings.getSnapshot().value, VALUE);
     assert.equal(tab.api.settings.getSnapshot().revision, 2);
     assert.equal(tab.mutations.length, 1);
-    assert.equal(tab.mutations[0].ops.length, 6);
+    assert.equal(tab.mutations[0].ops.length, 8);
     assert.equal(tab.mutations[0].expectedRevision, 1);
     await tab.api.settings.reset(2);
     assert.equal(tab.mutations.length, 2);
