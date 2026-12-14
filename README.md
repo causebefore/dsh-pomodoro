@@ -161,7 +161,9 @@ Desktop and web share statistics when both run the updated plugin with the same 
 
 The host saves statistics in `$DSH_HOME/storages/pomodoro/stats.sqlite`, under `~/.dsh/storages/pomodoro/` by default. It groups counts and durations by day and session, retaining dates, session IDs, titles and project names for 365 days. All-time counts and durations persist. The plugin does not read chat messages.
 
-After upgrading, reopen the desktop app and each web address in the browser you previously used. Existing statistics are imported automatically. Older counts without recorded durations add no time. If syncing fails, the client keeps pending records and retries on reconnection or when you reopen the panel. **Wait for sync before clearing site data.** Synced statistics stay on the host.
+After upgrading, close tabs running the old version. Reopen the desktop app and each web address in the browser you previously used. Each client imports its history the first time it loads the new version. Older counts without recorded durations add no time.
+
+If syncing fails, the client keeps pending records and retries on reconnection or when you reopen the panel. If you see **Unsaved statistics**, keep the page open, restore browser storage and reopen the statistics panel. **Wait for sync before clearing site data.** Synced statistics stay on the host.
 
 ## Settings and Notifications
 
@@ -188,7 +190,7 @@ On hosts with the newer settings system, the plugin automatically reads the `dsh
 
 The host saves the imported values and an internal completion marker in one write. Select **Restore defaults** to use the settings inherited from the host. Restarting DSH will not import the old values again. If reading or writing fails, existing configuration is preserved. Fix the old file format or permissions and restart to retry, or configure the plugin from its detail page.
 
-On newer hosts, saving settings and restoring defaults each use one atomic update. A concurrent change or failed write displays an error and preserves your draft; review the current settings before retrying.
+On newer hosts, saving applies all eight settings in one update. Restoring defaults clears only the existing overrides in one update. If another client changes the settings or the write fails, Pomodoro displays an error and keeps your draft. Review the current settings before retrying.
 
 ### Completion feedback
 
