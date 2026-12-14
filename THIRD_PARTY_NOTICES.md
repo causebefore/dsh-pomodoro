@@ -33,9 +33,8 @@ Upstream project: <https://github.com/facebook/react>
 
 ## Completion sound
 
-`assets/sounds/deep-ding.mp3` is converted from `ding_deep.wav` in the CC0 release
-"UI Sound Effects (Button Clicks, User Feedback, Notifications)" by Robin Lamb.
-The MP3 bytes are embedded in `lib/client.js` for runtime playback.
+The MP3 embedded in `lib/client.js` was converted from `ding_deep.wav` in
+Robin Lamb's CC0 collection "UI Sound Effects (Button Clicks, User Feedback, Notifications)".
 
 Source: <https://opengameart.org/content/ui-sound-effects-button-clicks-user-feedback-notifications>
 

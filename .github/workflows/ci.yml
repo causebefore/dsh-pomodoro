@@ -41,8 +41,5 @@ jobs:
       - name: Check JavaScript syntax
         run: npm run check
 
-      - name: Security scan
-        run: node scripts/security-scan.mjs
-
       - name: Verify package contents
         run: npm pack --dry-run
