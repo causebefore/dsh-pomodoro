@@ -585,6 +585,35 @@ test("写入失败的页面重试时，沿用另一页已保存的迁移结果",
   second.dispose();
 });
 
+test("跨页结算期间返回的旧查询不能盖住新统计，队列已清空也要补读一次", async (tc) => {
+  const env = createSharedEnvironment();
+  const host = statsHost(tc, env);
+  const first = new Deferred();
+  let requests = 0;
+  const a = env.createTab({ fetch: async (...args) => {
+    const response = await host(...args);
+    if (++requests === 1) await first.promise;
+    return response;
+  } });
+  const b = env.createTab({ fetch: host });
+  await Promise.all([waitUntilReady(env, a), waitUntilReady(env, b)]);
+  await b.api.engine.toggleRun();
+  env.advance(b.api.engine.get().remainingMs - 100);
+  a.api.engine.toggleOpen();
+  await env.flush();
+  env.advance(100);
+  await b.api.reconcile();
+  await env.flush(60);
+  assert.deepEqual(env.read().pendingStats, []);
+  first.resolve();
+  await env.flush(60);
+  assert.equal(requests, 2);
+  assert.equal(a.api.engine.get().stats.count, 1);
+  assert.equal(b.api.engine.get().stats.count, 1);
+  a.dispose();
+  b.dispose();
+});
+
 test("统计请求进行中仍能结算下一轮，旧响应仅确认已发送的记录", async (tc) => {
   const env = createSharedEnvironment(new Date(2026, 11, 14, 10).getTime());
   const host = statsHost(tc, env);
