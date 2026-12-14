@@ -163,15 +163,15 @@ On newer DSH hosts, go to **Plugins → Pomodoro** in the sidebar. On older host
 
 If the current phase has not started, a new duration takes effect immediately. Running or paused timers keep their original duration.
 
-On newer DSH hosts that persist remote settings, authenticated remote browsers can also save and clear them. On initial page load, Pomodoro waits for the host settings before starting a timer or settling a phase that expired while the page was closed, avoiding default durations or automatic-start options. Older hosts without remote settings continue to use the defaults.
+On newer DSH hosts that persist remote settings, authenticated remote browsers can also save settings or restore defaults. On initial page load, Pomodoro waits for the host settings before starting a timer or settling a phase that expired while the page was closed, avoiding default durations or automatic-start options. Older hosts without remote settings continue to use the defaults.
 
 ### Migrating older settings
 
 On hosts with the newer settings system, the plugin automatically reads the `dsh-pomodoro` section of `$DSH_HOME/settings.yaml`, falling back to `settings.yaml.imported` when the original is absent. It imports only the eight valid fields listed above and only fills fields that are not explicitly configured in the newer configuration. The original file is preserved; invalid fields are skipped with a diagnostic in the host log.
 
-The host saves the imported values and an internal completion marker in one write. **Clear custom settings** restores inherited values without importing old values again after a restart. If reading or writing fails, existing configuration is preserved. Fix the old file format or permissions and restart to retry, or configure the plugin from its detail page.
+The host saves the imported values and an internal completion marker in one write. Select **Restore defaults** to use the settings inherited from the host. Restarting DSH will not import the old values again. If reading or writing fails, existing configuration is preserved. Fix the old file format or permissions and restart to retry, or configure the plugin from its detail page.
 
-On newer hosts, saving and clearing each use one atomic update. A concurrent change or failed write displays an error and preserves your draft; review the current settings before retrying.
+On newer hosts, saving settings and restoring defaults each use one atomic update. A concurrent change or failed write displays an error and preserves your draft; review the current settings before retrying.
 
 ### Completion feedback
 
