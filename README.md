@@ -2,7 +2,7 @@
 
 <h1>🍅 dsh-pomodoro</h1>
 
-<p>A Pomodoro plugin that adds focus and break cycles to the DeepSeek Harness Web UI.</p>
+<p>Start focus sessions and breaks from the DeepSeek Harness sidebar on desktop or web.</p>
 
 <p>
   <strong>English</strong> ·
@@ -16,10 +16,6 @@
   <a href="https://github.com/deepseek-ai/deepseek-harness"><img alt="DSH rc releases" src="https://img.shields.io/badge/DSH-rc%20releases-4B8BF5"></a>
   <a href="https://github.com/awesome-dsh-plugin/awesome-dsh-plugin"><img alt="Awesome DSH Plugin" src="https://awesome-dsh-plugin.com/badge.svg"></a>
   <a href="https://github.com/causebefore/dsh-pomodoro/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/npm/l/dsh-pomodoro.svg"></a>
-</p>
-
-<p>
-  <img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-demo.gif" alt="Demo: a focus phase runs down, a completion reminder appears, the break starts automatically, the next focus session follows, and the panel collapses into mini mode" width="560">
 </p>
 
 <p>
@@ -45,15 +41,15 @@ Supports light and dark themes, a compact mini mode, and configuration through D
     <th align="center">Dark theme</th>
   </tr>
   <tr>
-    <td align="center"><img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-light-en.png" alt="Pomodoro floating panel in the light theme" width="250"></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-dark-en.png" alt="Pomodoro floating panel in the dark theme" width="250"></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-light-en.png" alt="Pomodoro floating panel in the light theme" width="280"></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-dark-en.png" alt="Pomodoro floating panel in the dark theme" width="280"></td>
   </tr>
 </table>
 
 ### Mini mode
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-mini-en.png" alt="Mini Pomodoro panel showing only the phase, countdown, and primary control" width="186">
+  <img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-mini-en.png" alt="Mini Pomodoro panel showing only the phase, countdown, and primary control" width="240">
 </p>
 
 ### Settings
@@ -86,20 +82,20 @@ Supports light and dark themes, a compact mini mode, and configuration through D
 
 | Component | Requirement |
 |---|---|
-| DeepSeek Harness | v0.5.9 targets `0.3.0-rc.1` and `0.3.0-rc.2` and retains support for older hosts |
+| DeepSeek Harness | v0.6.0 targets `0.3.0-rc.1` and `0.3.0-rc.2` and retains support for older hosts |
 | Node.js | DSH 0.3.0-rc.2 from npm requires `^24.22.3` or `>=26.13.1` |
-| DSH profile | `web`; headless profiles do not provide the UI |
+| DSH profile | `web` for browsers or `desktop` for the desktop app |
 | pnpm | Available from the command line |
 
 ## Quick Start
 
-Install the plugin into the `web` profile:
+Install the plugin into the `web` profile.
 
 ```powershell
 dsh plugin --profile web add dsh-pomodoro
 ```
 
-Then start or restart DSH Web:
+Then start or restart DSH Web.
 
 ```powershell
 dsh web
@@ -108,6 +104,14 @@ dsh web
 The plugin is loaded when the 🍅 button appears at the bottom of the sidebar.
 
 On hosts with a More menu, Pomodoro still opens from the 🍅 button at the bottom of the sidebar. Panel pinning options in More do not move this button.
+
+### macOS desktop app
+
+On macOS, launch the desktop app once to initialize its profile and quit it. Install with the bundled CLI, then reopen the app.
+
+```sh
+"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" plugin --profile desktop add dsh-pomodoro
+```
 
 ### Install from the DSH UI
 
@@ -118,18 +122,18 @@ Prefer staying in the Web UI? Two community companions can install this plugin f
 
 ## Usage
 
-Click the sidebar 🍅 button to open or close the panel. Drag the title bar to reposition it. Use **Mini** in the title bar to hide secondary information, and **Expand** to restore the full panel.
+Click the sidebar 🍅 button to open or close the panel. Drag the title bar to reposition it. Narrow windows open in mini mode by default. Your layout choice and drag position persist across reloads. Press Esc inside the panel to close it and return focus to the sidebar. The timer keeps running.
 
 | Control | Behavior |
 |---|---|
-| Start / Pause | Start or pause the current phase |
+| Start / Pause / Resume | Pause and resume the current phase without losing time |
 | Reset | Restore the current phase to its full duration and pause it |
 | Skip | Move to the next phase and keep it paused |
 | Mini / Expand | Switch between the low-obstruction layout and full controls |
 
 ## Settings and Notifications
 
-On newer DSH hosts, open **Plugins → dsh-pomodoro** from the sidebar and expand **Pomodoro**. On older hosts, use **Settings → Plugins → Plugin configuration → Pomodoro**. Both provide the same six settings:
+On newer DSH hosts, go to **Plugins → Pomodoro** in the sidebar. On older hosts, use **Settings → Plugins → Plugin configuration → Pomodoro**. Both provide the same six settings.
 
 | Setting | Default | Behavior |
 |---|---:|---|
@@ -140,7 +144,7 @@ On newer DSH hosts, open **Plugins → dsh-pomodoro** from the sidebar and expan
 | Play a sound when a phase ends | Off | Play the completion sound three times; a preview is available |
 | Send system notifications in the background | Off | Send a browser notification while the DSH page is in the background |
 
-If the current phase has not started, a new duration takes effect immediately. Once timing has started, the new duration applies from the next phase.
+If the current phase has not started, a new duration takes effect immediately. Running or paused timers keep their original duration.
 
 On newer DSH hosts that persist remote settings, authenticated remote browsers can also save and clear them. On initial page load, Pomodoro waits for the host settings before starting a timer or settling a phase that expired while the page was closed, avoiding default durations or automatic-start options. Older hosts without remote settings continue to use the defaults.
 

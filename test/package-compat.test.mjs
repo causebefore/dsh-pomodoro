@@ -19,6 +19,21 @@ test("peer 只保留直接使用的 Host 公共契约，并覆盖历次适配的
   assert.equal(manifest.dependencies["@deepseek-ai/schemastery"], "^3.18.1");
 });
 
-test("兼容修复使用 patch 版本发布", () => {
-  assert.equal(manifest.version, "0.5.9");
+const lock = JSON.parse(await readFile(new URL("../package-lock.json", import.meta.url), "utf8"));
+
+test("插件包和锁文件的版本一致", () => {
+  assert.equal(manifest.version, lock.version);
+  assert.equal(lock.packages[""].version, manifest.version);
+});
+
+test("插件管理器可读取中英文名称、说明、详情及图标", async () => {
+  assert.ok(manifest.files.includes(manifest.icon.slice(2)));
+  assert.equal(manifest.exports["./locale/*.json"], "./locale/*.json");
+  for (const language of ["en", "zh"]) {
+    const file = "locale/" + language + ".json";
+    const { meta } = JSON.parse(await readFile(new URL("../" + file, import.meta.url), "utf8"));
+    assert.ok(meta.title && meta.description);
+    assert.ok(manifest.files.includes(file) && manifest.files.includes(meta.detail));
+    assert.ok((await readFile(new URL("../" + meta.detail, import.meta.url), "utf8")).trim());
+  }
 });

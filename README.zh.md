@@ -2,7 +2,7 @@
 
 <h1>🍅 dsh-pomodoro</h1>
 
-<p>为 DeepSeek Harness Web UI 提供专注与休息循环的番茄钟插件。</p>
+<p>在 DeepSeek Harness 桌面端和 Web 侧栏管理专注与休息。</p>
 
 <p>
   <a href="./README.md">English</a> ·
@@ -16,10 +16,6 @@
   <a href="https://github.com/deepseek-ai/deepseek-harness"><img alt="DSH rc 版本" src="https://img.shields.io/badge/DSH-rc%20releases-4B8BF5"></a>
   <a href="https://github.com/awesome-dsh-plugin/awesome-dsh-plugin"><img alt="Awesome DSH Plugin" src="https://awesome-dsh-plugin.com/badge.svg"></a>
   <a href="https://github.com/causebefore/dsh-pomodoro/blob/main/LICENSE"><img alt="MIT 许可证" src="https://img.shields.io/npm/l/dsh-pomodoro.svg"></a>
-</p>
-
-<p>
-  <img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-demo.gif" alt="演示：专注阶段倒计时走动，阶段结束提醒出现并自动进入休息，随后自动开始下一轮专注，最后面板收起为迷你模式" width="560">
 </p>
 
 <p>
@@ -45,15 +41,15 @@
     <th align="center">深色主题</th>
   </tr>
   <tr>
-    <td align="center"><img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-light.png" alt="浅色主题下的番茄钟浮动面板" width="250"></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-dark.png" alt="深色主题下的番茄钟浮动面板" width="250"></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-light.png" alt="浅色主题下的番茄钟浮动面板" width="280"></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-dark.png" alt="深色主题下的番茄钟浮动面板" width="280"></td>
   </tr>
 </table>
 
 ### 迷你模式
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-mini.png" alt="只显示阶段、倒计时和主要控制的迷你番茄钟" width="186">
+  <img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-mini.png" alt="只显示阶段、倒计时和主要控制的迷你番茄钟" width="240">
 </p>
 
 ### 设置页面
@@ -86,20 +82,20 @@
 
 | 组件 | 要求 |
 |---|---|
-| DeepSeek Harness | v0.5.9 面向 `0.3.0-rc.1` 和 `0.3.0-rc.2`，保留旧版兼容路径 |
+| DeepSeek Harness | v0.6.0 面向 `0.3.0-rc.1` 和 `0.3.0-rc.2`，保留旧版兼容路径 |
 | Node.js | DSH 0.3.0-rc.2 的 npm 运行时要求 `^24.22.3` 或 `>=26.13.1` |
-| DSH profile | `web`；headless profile 不提供界面 |
+| DSH profile | Web 端使用 `web`，桌面端使用 `desktop` |
 | pnpm | 可从命令行使用 |
 
 ## 快速安装
 
-将插件安装到 `web` profile：
+Web 端使用以下命令安装插件。
 
 ```powershell
 dsh plugin --profile web add dsh-pomodoro
 ```
 
-安装后启动或重启 DSH Web：
+安装后启动或重启 DSH Web。
 
 ```powershell
 dsh web
@@ -108,6 +104,14 @@ dsh web
 侧栏底部出现 🍅 按钮即表示插件已加载。
 
 带有“更多”菜单的宿主中，番茄钟仍从侧栏底部的 🍅 按钮打开；“更多”中的面板固定选项不会移动这个按钮。
+
+### macOS 桌面端
+
+在 macOS 桌面端，首次启动 DSH 完成初始化后退出应用。用桌面端自带的命令行工具安装，再重新打开应用。
+
+```sh
+"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" plugin --profile desktop add dsh-pomodoro
+```
 
 ### 在 DSH 界面内安装
 
@@ -118,18 +122,18 @@ dsh web
 
 ## 基本使用
 
-点击侧栏 🍅 按钮打开或关闭面板，拖动标题栏可以调整面板位置。标题栏中的“迷你”会收起次要信息，“展开”可恢复完整面板。
+点击侧栏 🍅 按钮打开或关闭面板，拖动标题栏可以调整面板位置。窄窗口默认使用迷你模式。手动切换布局或拖动面板后，刷新仍会保留选择。焦点在面板内时，按 Esc 关闭面板并返回侧栏入口。关闭面板后计时继续。
 
 | 控件 | 行为 |
 |---|---|
-| 开始 / 暂停 | 启动或暂停当前阶段 |
+| 开始 / 暂停 / 继续 | 控制当前阶段，暂停时保留剩余时间 |
 | 重置 | 将当前阶段恢复到完整时长并暂停 |
 | 跳过 | 切换到下一阶段并保持暂停 |
 | 迷你 / 展开 | 在低遮挡布局与完整控制之间切换 |
 
 ## 设置与提醒
 
-新版 DSH：从侧栏进入“插件 → dsh-pomodoro”，展开“番茄钟”卡片。旧版 DSH：进入“设置 → 插件 → 插件配置 → 番茄钟”。可修改以下六项设置：
+新版 DSH 在侧栏的“插件 → 番茄钟”中直接显示六项设置。旧版 DSH 请进入“设置 → 插件 → 插件配置 → 番茄钟”。
 
 | 设置 | 默认值 | 作用 |
 |---|---:|---|
@@ -140,7 +144,7 @@ dsh web
 | 阶段结束时播放提示音 | 关闭 | 阶段自然结束时播放三次提示音，可直接试听 |
 | 后台时发送系统通知 | 关闭 | DSH 页面位于后台时发送浏览器通知 |
 
-当前阶段尚未开始时，新时长会立即生效；计时已经开始后，从下一阶段生效。
+未开始计时时，新时长立即生效。正在计时或已暂停的阶段保留原时长。
 
 支持远程设置持久化的新版 DSH 中，已认证的远程浏览器也可保存和清除设置。首次打开页面时，番茄钟会等待宿主设置返回，再执行开始操作或结算离线期间已到期的阶段，避免误用默认时长与自动开始选项。旧宿主不提供远程设置时仍按默认配置运行。
 

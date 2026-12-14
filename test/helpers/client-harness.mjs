@@ -175,6 +175,7 @@ export function createSharedEnvironment(initialNow = 100000) {
 
     const window = {
       localStorage,
+      matchMedia: () => ({ matches: !!options.smallWindow, addEventListener() {}, removeEventListener() {} }),
       navigator: { locks: options.withLocks === false ? undefined : lockManager },
       crypto: { randomUUID: () => `${tabId}-uuid-${++uuidSequence}` },
       BroadcastChannel: options.withBroadcast === false ? undefined : FakeBroadcastChannel,
@@ -380,7 +381,7 @@ export function createSharedEnvironment(initialNow = 100000) {
     new vm.Script(CLIENT_SOURCE, { filename: "lib/client.js" }).runInContext(context);
     const clientModule = loadedModule.factory((name) => {
       if (name === "react") return options.react ?? {};
-      if (name === "@deepseek-ai/dsh-client-ui-primitives") return { Toast() {} };
+      if (name === "@deepseek-ai/dsh-client-ui-primitives") return { Button: "button", Input: "input", Toast() {} };
       throw new Error(`Unexpected client dependency: ${name}`);
     });
     clientModule.apply(ctx);

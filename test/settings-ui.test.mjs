@@ -18,6 +18,19 @@ async function mountSettings(t, options = {}) {
   return { environment, tab, view, button, focus, notification };
 }
 
+test("设置未变时禁用保存，只在调整时长时提示生效时间", async (t) => {
+  const ui = await mountSettings(t);
+  const edit = (value) => act(() => ui.focus().props.onChange({ target: { value } }));
+  assert.equal(ui.button("action.save").props.disabled, true);
+  assert.equal(ui.button("action.clear").props.disabled, true);
+  edit("32");
+  assert.equal(ui.button("action.save").props.disabled, false);
+  assert.match(JSON.stringify(ui.view.toJSON()), /settings\.nextPhase/);
+  edit("25");
+  assert.equal(ui.button("action.save").props.disabled, true);
+  assert.doesNotMatch(JSON.stringify(ui.view.toJSON()), /settings\.nextPhase/);
+});
+
 test("新版设置不可用时不再声称远程浏览器不支持持久化", async (t) => {
   const ui = await mountSettings(t, { isLoopback: false, settingsUnavailable: true });
   const rendered = JSON.stringify(ui.view.toJSON());
@@ -40,7 +53,7 @@ for (const [scenario, options, message] of [
     if (options.concurrentSettingsWrite) {
       act(() => ui.button("action.reload").props.onClick());
       assert.equal(ui.focus().props.value, "25");
-      assert.equal(ui.button("action.save").props.disabled, false);
+      assert.equal(ui.button("action.save").props.disabled, true);
     }
   });
 }
@@ -74,6 +87,6 @@ test("通知请求失败：恢复按钮并保持关闭", async (t) => {
   const ui = await mountSettings(t, { Notification });
   await act(async () => { ui.notification().props.onChange({ target: { checked: true } }); await ui.environment.flush(); });
   assert.equal(ui.notification().props.checked, false);
-  assert.equal(ui.button("action.save").props.disabled, false);
+  assert.equal(ui.button("action.save").props.disabled, true);
   assert.match(JSON.stringify(ui.view.toJSON()), /notice.notification.requestFailed/);
 });

@@ -1,7 +1,12 @@
 {
   "name": "dsh-pomodoro",
   "description": "A DeepSeek Harness Web Pomodoro plugin with configurable focus and break intervals, sidebar access, and a draggable floating panel",
-  "version": "0.5.9",
+  "version": "0.6.0",
+  "author": {
+    "name": "causebefore",
+    "url": "https://github.com/causebefore"
+  },
+  "icon": "./assets/pomodoro.svg",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/causebefore/dsh-pomodoro.git"
@@ -33,6 +38,7 @@
     "./client": {
       "default": "./lib/client.js"
     },
+    "./locale/*.json": "./locale/*.json",
     "./package.json": "./package.json"
   },
   "dsh": {
@@ -72,6 +78,11 @@
     "lib/client.js",
     "lib/migrate-settings.js",
     "cordis.patch.yml",
+    "locale/en.json",
+    "locale/zh.json",
+    "docs/plugin/en.md",
+    "docs/plugin/zh.md",
+    "assets/pomodoro.svg",
     "README.zh.md",
     "THIRD_PARTY_NOTICES.md"
   ],
