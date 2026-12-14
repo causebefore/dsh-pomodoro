@@ -123,20 +123,22 @@ Prefer staying in the Web UI? Two community companions can install this plugin f
 
 ## Usage
 
-Click the sidebar 🍅 button to open or close the panel. Drag the title bar to reposition it. Narrow windows open in mini mode by default. Your layout choice and drag position persist across reloads. Press Esc inside the panel to close it and return focus to the sidebar. The timer keeps running.
+Click the sidebar 🍅 button to open or close the panel. Drag the title bar to reposition it. Narrow windows use mini mode by default. If the sidebar opens as a drawer, it closes when you open the timer. Your layout choice and drag position persist across reloads. Press Esc inside the panel to close it and return focus to the sidebar. The timer keeps running.
+
+The expanded timer shows your place in the current cycle on this device. For example, “Focus · 3/4” means you’re on the third session and will get a long break after completing the fourth.
 
 | Control | Behavior |
 |---|---|
 | Start / Pause / Resume | Pause and resume the current phase without losing time |
-| Reset | Restore the current phase to its full duration and pause it |
-| Skip | Move to the next phase and keep it paused |
+| Reset | Restore the current phase to its full duration and pause it. Available once the phase starts |
+| Skip | Switch from focus to a short break or from a break to focus, then wait for a manual start. Skipped sessions do not count toward the cycle or statistics |
 | Mini / Expand | Switch between the low-obstruction layout and full controls |
 
 ### Focus statistics
 
 [Light theme](docs/images/pomodoro-stats-light.png) · [Dark theme](docs/images/pomodoro-stats-dark.png)
 
-Select **Stats** at the bottom of the expanded timer to see today's totals, the last 7 days and all-time totals. Hover over the 365-day calendar to inspect a date. Filter by day, week or year, then expand a project to see its sessions.
+After completing a focus session, select **Stats** at the bottom of the expanded timer to see today's totals, the last 7 days and all-time totals. Hover over or tap a date in the 365-day calendar to see its details. Scroll horizontally on narrow screens. Filter by day, week or year, then expand a project to see its sessions.
 
 Each focus period belongs to the DSH session and workspace selected when it starts. Switching workspaces or resuming a paused timer preserves that choice. Only completed focus periods count, using the local date of the original deadline. Pauses, breaks, resets and skips add no time. The timer also works without an active session.
 
@@ -148,7 +150,7 @@ After upgrading, reopen the desktop app and each web address in the browser you 
 
 ## Settings and Notifications
 
-On newer DSH hosts, go to **Plugins → Pomodoro** in the sidebar. On older hosts, use **Settings → Plugins → Plugin configuration → Pomodoro**. Both provide the same eight settings.
+Click the gear in the expanded timer to open settings. If your host does not offer this shortcut, use **Plugins → Pomodoro** in the sidebar or **Settings → Plugins → Plugin configuration → Pomodoro** on older hosts.
 
 | Setting | Default | Behavior |
 |---|---:|---|
