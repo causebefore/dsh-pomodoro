@@ -1,11 +1,9 @@
 # Third-Party Notices
 
-The offline debug harness redistributes React and ReactDOM 18.3.1 in:
+## React and ReactDOM
 
-- `vendor/react.production.min.js`
-- `vendor/react-dom.production.min.js`
-
-These files retain their upstream license headers and are excluded from the npm package. React is licensed as follows:
+Tests use React. The optional local debug page uses React and ReactDOM 18.3.1.
+The npm package bundles neither library. Both use the following license.
 
 ```text
 MIT License
@@ -35,9 +33,8 @@ Upstream project: <https://github.com/facebook/react>
 
 ## Completion sound
 
-`assets/sounds/deep-ding.mp3` is converted from `ding_deep.wav` in the CC0 release
-"UI Sound Effects (Button Clicks, User Feedback, Notifications)" by Robin Lamb.
-The MP3 bytes are embedded in `lib/client.js` for runtime playback.
+The MP3 embedded in `lib/client.js` was converted from `ding_deep.wav` in
+Robin Lamb's CC0 collection "UI Sound Effects (Button Clicks, User Feedback, Notifications)".
 
 Source: <https://opengameart.org/content/ui-sound-effects-button-clicks-user-feedback-notifications>
 

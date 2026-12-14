@@ -2,7 +2,7 @@
 
 <h1>🍅 dsh-pomodoro</h1>
 
-<p>为 DeepSeek Harness Web UI 提供专注与休息循环的番茄钟插件。</p>
+<p>在 DeepSeek Harness 桌面端和 Web 侧栏管理专注与休息。</p>
 
 <p>
   <a href="./README.md">English</a> ·
@@ -16,10 +16,6 @@
   <a href="https://github.com/deepseek-ai/deepseek-harness"><img alt="DSH rc 版本" src="https://img.shields.io/badge/DSH-rc%20releases-4B8BF5"></a>
   <a href="https://github.com/awesome-dsh-plugin/awesome-dsh-plugin"><img alt="Awesome DSH Plugin" src="https://awesome-dsh-plugin.com/badge.svg"></a>
   <a href="https://github.com/causebefore/dsh-pomodoro/blob/main/LICENSE"><img alt="MIT 许可证" src="https://img.shields.io/npm/l/dsh-pomodoro.svg"></a>
-</p>
-
-<p>
-  <img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-demo.gif" alt="演示：专注阶段倒计时走动，阶段结束提醒出现并自动进入休息，随后自动开始下一轮专注，最后面板收起为迷你模式" width="560">
 </p>
 
 <p>
@@ -37,7 +33,7 @@
 
 ## 界面预览
 
-支持明暗主题、迷你模式和 DSH 插件配置。
+以下是番茄钟在 DSH 中的完整浮窗、迷你模式、专注统计和设置页面。
 
 <table>
   <tr>
@@ -45,16 +41,31 @@
     <th align="center">深色主题</th>
   </tr>
   <tr>
-    <td align="center"><img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-light.png" alt="浅色主题下的番茄钟浮动面板" width="250"></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-dark.png" alt="深色主题下的番茄钟浮动面板" width="250"></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-light.png" alt="浅色主题下的番茄钟浮动面板" width="280"></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-dark.png" alt="深色主题下的番茄钟浮动面板" width="280"></td>
   </tr>
 </table>
 
 ### 迷你模式
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-mini.png" alt="只显示阶段、倒计时和主要控制的迷你番茄钟" width="186">
+  <img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-mini.png" alt="只显示阶段、倒计时和主要控制的迷你番茄钟" width="240">
 </p>
+
+### 专注热力图与项目统计
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-stats-light.png" alt="浅色主题下的专注统计，展示近 365 天的热力图和各项目、会话的专注时长" width="800">
+</p>
+
+<details>
+<summary>深色主题专注统计</summary>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-stats-dark.png" alt="深色主题下的专注统计，展示近 365 天的热力图和各项目、会话的专注时长" width="800">
+</p>
+
+</details>
 
 ### 设置页面
 
@@ -77,7 +88,8 @@
 - **完整计时控制：** 支持开始、暂停、重置、跳过、环形进度、阶段提示和已完成专注计数。
 - **跨会话恢复：** 刷新页面，或关闭标签页、重启浏览器后重新打开 DSH，都会按原截止时间恢复；离开期间已到期时只结算当前阶段一次。
 - **低干扰迷你模式：** 收起后只保留阶段、倒计时和开始/暂停，仍可拖动、展开或关闭。
-- **可配置循环：** 专注与休息时长可调，并可分别控制是否自动开始休息或下一轮专注。
+- **可配置循环：** 专注、短休息、长休息的时长分别可调。每完成 4 次专注进入长休息，间隔可调整。
+- **专注统计：** 查看今日完成次数、专注时长、全年热力图，以及各项目和会话的时间分配。
 - **阶段结束提醒：** 无论面板是否打开都会显示 DSH 内提醒，还可选择提示音和后台系统通知。
 - **DSH 语言支持：** 跟随 DSH 全局语言提供中文和英文；切换语言会立即更新已打开的插件界面，不会重置计时或未保存的设置草稿。
 - **界面适配：** 自动适配 DSH 明暗主题、键盘操作和“减少动态效果”偏好。
@@ -86,20 +98,20 @@
 
 | 组件 | 要求 |
 |---|---|
-| DeepSeek Harness | v0.5.8 已实测 `0.2.2-rc.5`、`0.2.2-rc.4`、`0.1.0-rc.7`；验证范围见[验证记录](docs/validation-v0.5.8.zh.md) |
-| Node.js | 插件支持 `^22.19.0` 或 `>=24.0.0`；DSH 0.2.2 rc 宿主要求 `>=24.9.0` |
-| DSH profile | `web`；headless profile 不提供界面 |
+| DeepSeek Harness | v0.6.0 面向 `0.3.0-rc.1` 和 `0.3.0-rc.2`，保留旧版兼容路径 |
+| Node.js | DSH 0.3.0-rc.2 的 npm 运行时要求 `^24.22.3` 或 `>=26.13.1` |
+| DSH profile | Web 端使用 `web`，桌面端使用 `desktop` |
 | pnpm | 可从命令行使用 |
 
 ## 快速安装
 
-将插件安装到 `web` profile：
+Web 端使用以下命令安装插件。
 
 ```powershell
 dsh plugin --profile web add dsh-pomodoro
 ```
 
-安装后启动或重启 DSH Web：
+安装后启动或重启 DSH Web。
 
 ```powershell
 dsh web
@@ -108,6 +120,14 @@ dsh web
 侧栏底部出现 🍅 按钮即表示插件已加载。
 
 带有“更多”菜单的宿主中，番茄钟仍从侧栏底部的 🍅 按钮打开；“更多”中的面板固定选项不会移动这个按钮。
+
+### macOS 桌面端
+
+在 macOS 桌面端，首次启动 DSH 完成初始化后退出应用。用桌面端自带的命令行工具安装，再重新打开应用。
+
+```sh
+"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" plugin --profile desktop add dsh-pomodoro
+```
 
 ### 在 DSH 界面内安装
 
@@ -118,45 +138,66 @@ dsh web
 
 ## 基本使用
 
-点击侧栏 🍅 按钮打开或关闭面板，拖动标题栏可以调整面板位置。标题栏中的“迷你”会收起次要信息，“展开”可恢复完整面板。
+点击侧栏 🍅 按钮打开或关闭面板，拖动标题栏可以调整面板位置。窄窗口默认使用迷你模式，从抽屉式侧栏打开时会自动收起侧栏。手动切换布局或拖动面板后，刷新仍会保留选择。焦点在面板内时，按 Esc 关闭面板并返回侧栏入口。关闭面板后计时继续。
+
+完整面板显示本端当前的专注轮次。例如「专注 · 3/4」表示正在进行这一组的第 3 轮，完成第 4 轮后进入长休息。
 
 | 控件 | 行为 |
 |---|---|
-| 开始 / 暂停 | 启动或暂停当前阶段 |
-| 重置 | 将当前阶段恢复到完整时长并暂停 |
-| 跳过 | 切换到下一阶段并保持暂停 |
+| 开始 / 暂停 / 继续 | 控制当前阶段，暂停时保留剩余时间 |
+| 重置 | 将已开始的阶段恢复到完整时长并暂停，尚未开始时不可用 |
+| 跳过 | 从专注切换到短休息，或从休息切换到专注，等待手动开始。跳过的专注不计入轮次和统计 |
 | 迷你 / 展开 | 在低遮挡布局与完整控制之间切换 |
+
+### 专注统计
+
+[浅色界面](docs/images/pomodoro-stats-light.png) · [深色界面](docs/images/pomodoro-stats-dark.png)
+
+从完整浮窗底部点击「统计」。完成首次专注后，面板显示今日、近 7 天和累计的专注时长与次数。全年热力图覆盖最近 365 个本地日期，悬停或点按格子可查看单日数据，窄屏可左右滑动。下方可以切换今日、近 7 天和近一年，展开项目查看关联会话。
+
+每轮开始时自动关联 DSH 当前会话与工作区。中途切换项目或暂停后继续，归属保持不变。仅自然结束的专注计入统计，以原截止日期为准。跳过、重置、暂停的时间和休息均不计入。没有可用会话时仍可计时。
+
+桌面端和 Web 端都安装新版插件并使用相同的 `DSH_HOME` 时，共享一份统计。打开浮窗或统计面板时会从宿主刷新。各端独立计时，长休息轮次也各自计算。
+
+宿主将统计保存在 `$DSH_HOME/storages/pomodoro/stats.sqlite`，默认位于 `~/.dsh/storages/pomodoro/`。每天按会话汇总次数和时长，保留最近 365 天的日期、会话标识、标题及项目名。累计次数和时长持续保留。插件不读取对话正文。
+
+**从 v0.5.x 或更早版本升级**时，建议先完成当前计时。v0.6.0 的专注统计从零开始，旧版计时进度和累计完成次数将清除。原有的时长、提醒等个性化设置会保留。
+
+同步失败时，记录暂存在当前客户端，恢复连接或重新打开面板会重试。若看到「统计尚未保存」，请保持页面打开，恢复浏览器本地存储后再打开统计面板。**确认同步后再清除站点数据**，已同步的统计不会随之清除。
 
 ## 设置与提醒
 
-新版 DSH：从侧栏进入“插件 → dsh-pomodoro”，展开“番茄钟”卡片。旧版 DSH：进入“设置 → 插件 → 插件配置 → 番茄钟”。可修改以下六项设置：
+点击完整面板右上角的齿轮即可打开设置。宿主未提供快捷入口时，请从侧栏进入“插件 → 番茄钟”或旧版的“设置 → 插件 → 插件配置 → 番茄钟”。
 
 | 设置 | 默认值 | 作用 |
 |---|---:|---|
 | 专注时长 | 25 分钟 | 每轮专注阶段的完整时长，可设置为 1–240 分钟的整数 |
-| 休息时长 | 5 分钟 | 每轮休息阶段的完整时长，可设置为 1–240 分钟的整数 |
+| 短休息时长 | 5 分钟 | 可设置为 1–240 分钟的整数 |
+| 长休息时长 | 15 分钟 | 可设置为 1–240 分钟的整数 |
+| 长休息间隔 | 4 次 | 每完成指定次数的专注，用长休息代替短休息，可设为 1–12 次 |
 | 自动开始休息 | 开启 | 专注自然结束后自动启动休息 |
 | 自动开始下一轮专注 | 关闭 | 休息自然结束后自动启动下一轮 |
 | 阶段结束时播放提示音 | 关闭 | 阶段自然结束时播放三次提示音，可直接试听 |
 | 后台时发送系统通知 | 关闭 | DSH 页面位于后台时发送浏览器通知 |
 
-当前阶段尚未开始时，新时长会立即生效；计时已经开始后，从下一阶段生效。
+未开始计时时，新时长立即生效。正在计时或已暂停的阶段保留原时长。
 
-支持远程设置持久化的新版 DSH 中，已认证的远程浏览器也可保存和清除设置。首次打开页面时，番茄钟会等待宿主设置返回，再执行开始操作或结算离线期间已到期的阶段，避免误用默认时长与自动开始选项。旧宿主不提供远程设置时仍按默认配置运行。
+支持远程设置持久化的新版 DSH 中，已认证的远程浏览器也可保存设置或还原默认设置。首次打开页面时，番茄钟会等待宿主设置返回，再执行开始操作或结算离线期间已到期的阶段，避免误用默认时长与自动开始选项。旧宿主不提供远程设置时仍按默认配置运行。
 
 ### 旧设置迁移
 
-升级到新版设置宿主后，插件会自动读取 `$DSH_HOME/settings.yaml`（不存在时读取 `settings.yaml.imported`）中的 `dsh-pomodoro` 分节。只迁移上表六个有效字段，并且只补充新版配置中尚未明确设置的字段；原文件保持不变，无效字段会跳过并在宿主日志中提示。
+升级到新版设置宿主后，插件会自动读取 `$DSH_HOME/settings.yaml`（不存在时读取 `settings.yaml.imported`）中的 `dsh-pomodoro` 分节。只迁移上表八个有效字段，并且只补充新版配置中尚未明确设置的字段；原文件保持不变，无效字段会跳过并在宿主日志中提示。
 
-迁移结果和内部完成标记由宿主一次写入。点击“清除自定义设置”会恢复继承的配置，不会在重启后再次导入旧值。迁移读取或写入失败时，现有配置保持不变；修复旧文件的格式或权限后重启重试，也可以在插件详情页重新设置。
+迁移结果和内部完成标记由宿主一次写入。点击“还原默认设置”会恢复从宿主继承的配置，不会在重启后再次导入旧值。迁移读取或写入失败时，现有配置保持不变；修复旧文件的格式或权限后重启重试，也可以在插件详情页重新设置。
 
-新版保存与清除均一次提交六项变更。若发生并发修改或写入失败，界面会显示错误并保留草稿，请核对最新设置后重试。
+在新版宿主中，保存时一次提交八项设置，还原默认设置时一次清除已有的自定义项。若发生并发修改或写入失败，界面会显示错误并保留草稿，请核对最新设置后重试。
 
 ### 完成提醒
 
-- **DSH 内提醒：** 始终开启。专注或休息自然结束时会显示，即使番茄钟面板已经关闭也能看到；若下一阶段自动开始，提醒中会一并说明。
+- **DSH 内提醒：** 专注或休息自然结束时，即使面板已关闭也会显示提醒。若下一阶段需要手动开始，可直接在提醒中点击“开始休息”“开始长休息”或“开始专注”。若已自动开始，提醒会显示当前阶段。
 - **提示音：** 默认关闭。开启并保存后，每次阶段自然结束会播放三次提示音；“试听”无需先保存。
 - **系统通知：** 默认关闭。首次开启时请按浏览器提示允许通知，然后点击“保存”。通知只在 DSH 页面位于后台或失去焦点时发送。
+- **测试通知：** 在“提醒”分组中点击“测试通知”即可单独请求一条静音通知，无需开启或保存后台通知。点击系统通知时，插件会尝试将 DSH 切回前台并打开番茄钟面板。
 
 所有 DSH 页面都关闭时，浏览器不会在截止时刻播放提示音或发送通知；下次打开 DSH 时会恢复状态，并对已到期的当前阶段结算和提醒一次。
 
@@ -197,42 +238,3 @@ dsh plugin --profile web remove dsh-pomodoro
 ## License
 
 [MIT](LICENSE)。React/ReactDOM 与 CC0 完成提示音等第三方素材的许可信息见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
-
-## 开发与维护
-
-<details>
-<summary><strong>展开本地开发、项目结构与发布流程</strong></summary>
-
-### 本地开发
-
-```powershell
-git clone https://github.com/causebefore/dsh-pomodoro.git
-Set-Location dsh-pomodoro
-dsh plugin --profile web add .
-npm run check
-npm pack --dry-run
-```
-
-项目没有生成步骤，`lib/client.js` 就是直接发布的浏览器 bundle。日常开发在 `dev` 分支进行，`main` 只接收已经完成发布检查的版本。
-
-### 项目结构
-
-| 路径 | 职责 |
-|---|---|
-| `lib/index.js` | Node/Cordis 入口、官方设置分节与只读配置降级通道（新宿主 GET 路由 / 老宿主 loopback RPC） |
-| `lib/migrate-settings.js` | 旧设置的受限读取、字段校验及一次性迁移 |
-| `lib/client.js` | 浏览器计时引擎、React UI、slot 注册、locale 文案和设置同步 |
-| `assets/sounds/deep-ding.mp3` | CC0 低沉提示音源文件；运行时字节嵌入客户端 bundle |
-| `docs/images/` | 中英文 README 截图与 GitHub Social Preview 图片 |
-| `cordis.patch.yml` | 向 DSH Web 组合插入插件服务 |
-| `package.json` | exports、peer 范围、bundle 声明和 npm 发布清单 |
-| `.github/workflows/publish.yml` | GitHub Release 到 npm 的可信发布流程 |
-
-### 发布流程
-
-1. 在 `dev` 完成开发和验证，并更新 `package.json` 版本。
-2. 通过发布 PR 将 `dev` 合入 `main`。
-3. 从对应的 `main` 提交创建名称匹配 `vX.Y.Z` 的稳定 GitHub Release。
-4. 发布工作流会验证版本、tag 和 `main` 归属，运行语法与打包检查，再通过 npm Trusted Publishing 发布。
-
-</details>

@@ -6,16 +6,30 @@ node_modules/
 coverage/
 *.log
 debug.html
+/vendor/
+/.validation/
 gui-test-screenshots/
 .playwright-mcp/
+
+# Local validation reports and screenshots
+/docs/local/
+/docs/validation-*.md
+/docs/images/validation-*
 
 # Local configuration and secrets
 .env
 .env.*
 !.env.example
 settings.yaml
+settings.yaml.imported
+/.dsh/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
 
 # Local code intelligence index and agent workspaces
+/AGENTS.md
+/.agents/
 .codegraph/
 .serena/
 CLAUDE.md

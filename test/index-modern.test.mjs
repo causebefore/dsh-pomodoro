@@ -52,10 +52,14 @@ for (const wrapped of [false, true]) {
   });
 }
 
-test("新版 Config 只暴露六个实时字段，迁移标记隐藏且不随清除修改", () => {
+test("新版 Config 只暴露八个实时字段，迁移标记隐藏且不随清除修改", () => {
   const config = Config({ focusMinutes: 40 });
   assert.equal(config.focusMinutes.get(), 40);
   assert.equal(config.breakMinutes.get(), 5);
+  assert.equal(config.longBreakMinutes.get(), 15);
+  assert.equal(config.longBreakEvery.get(), 4);
+  assert.throws(() => Config({ longBreakEvery: 13 }));
+  assert.throws(() => Config({ longBreakMinutes: 0 }));
   assert.equal(config.legacySettingsMigrationVersion, 0);
   const schema = Config;
   assert.equal(schema.dict.focusMinutes.meta.volatile, true);
@@ -71,7 +75,7 @@ test("新版只读接口读取实时配置且不暴露内部迁移标记", async
   const ctx = {
     fiber: {},
     effect: (setup) => setup(),
-    connection: { fetch: { register(value) { route = value; return () => {}; } } },
+    connection: { fetch: { register(value) { if (value.path === "/api/pomodoro/config") route = value; return () => {}; } } },
     inject(names, callback) {
       if (names[0] === "settings") callback({ effect: (setup) => setup(), settings: {
         configure(value, owner) { policy = { value, owner }; return () => {}; },
@@ -87,6 +91,6 @@ test("新版只读接口读取实时配置且不暴露内部迁移标记", async
   config.focusMinutes[Symbol.for("cosmokit.volatile.write")](55);
   const next = (await (await route.fetch()).json()).value;
   assert.equal(next.focusMinutes, 55);
-  assert.equal(Object.keys(next).length, 6);
+  assert.equal(Object.keys(next).length, 8);
   assert.equal("legacySettingsMigrationVersion" in next, false);
 });

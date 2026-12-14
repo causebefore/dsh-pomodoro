@@ -2,11 +2,13 @@ import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 
 const CLIENT_SOURCE = await readFile(new URL("../../lib/client.js", import.meta.url), "utf8");
-const RUNTIME_STORAGE_KEY = "dsh-pomodoro.runtime.v1";
+const RUNTIME_STORAGE_KEY = "dsh-pomodoro.runtime.v2";
 
 const DEFAULT_SETTINGS = {
   focusMinutes: 25,
   breakMinutes: 5,
+  longBreakMinutes: 15,
+  longBreakEvery: 4,
   autoStartBreaks: true,
   autoStartFocus: false,
   completionSound: false,
@@ -27,7 +29,7 @@ export function runtimeSnapshot(overrides = {}) {
   const running = overrides.running ?? false;
   const updatedAt = overrides.updatedAt ?? 100000;
   return {
-    version: 1,
+    version: 2,
     revision: 1,
     transitionSeq: 0,
     phase: "focus",
@@ -122,6 +124,7 @@ export function createSharedEnvironment(initialNow = 100000) {
 
     const localStorage = {
       getItem(key) {
+        if (options.storageGetError) throw new Error("getItem unavailable");
         return storageData.has(key) ? storageData.get(key) : null;
       },
       setItem(key, value) {
@@ -174,7 +177,12 @@ export function createSharedEnvironment(initialNow = 100000) {
     };
 
     const window = {
-      localStorage,
+      get localStorage() {
+        if (options.storageAccessError) throw new Error("storage unavailable");
+        return localStorage;
+      },
+      focus() { emit(windowListeners, "focus"); },
+      matchMedia: () => ({ matches: !!options.smallWindow, addEventListener() {}, removeEventListener() {} }),
       navigator: { locks: options.withLocks === false ? undefined : lockManager },
       crypto: { randomUUID: () => `${tabId}-uuid-${++uuidSequence}` },
       BroadcastChannel: options.withBroadcast === false ? undefined : FakeBroadcastChannel,
@@ -332,7 +340,7 @@ export function createSharedEnvironment(initialNow = 100000) {
     };
     const ctx = {
       get(name) {
-        return { slots, locale, connection,
+        return { slots, locale, connection, layout: options.layout,
           ...options.modernSettings ? {
             configForms: { get(id) {
               if (id !== "ui-pomodoro") throw new Error(`Unexpected entry: ${id}`);
@@ -380,7 +388,10 @@ export function createSharedEnvironment(initialNow = 100000) {
     new vm.Script(CLIENT_SOURCE, { filename: "lib/client.js" }).runInContext(context);
     const clientModule = loadedModule.factory((name) => {
       if (name === "react") return options.react ?? {};
-      if (name === "@deepseek-ai/dsh-client-ui-primitives") return { Toast() {} };
+      if (name === "@deepseek-ai/dsh-client-ui-primitives") return {
+        Button: "button", Input: "input", Modal: "dialog", Toast() {},
+        Tooltip: ({ children }) => children,
+      };
       throw new Error(`Unexpected client dependency: ${name}`);
     });
     clientModule.apply(ctx);
@@ -389,6 +400,7 @@ export function createSharedEnvironment(initialNow = 100000) {
     tab = {
       id: tabId,
       api: hook,
+      provideSettings(value) { settingsValue = { ...DEFAULT_SETTINGS, ...value }; publishSettings(); },
       completions,
       fetchCalls,
       rpcCalls,

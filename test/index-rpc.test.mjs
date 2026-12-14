@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { registerHooks } from "node:module";
 
 // Node 半边需要同时兼容 rc.2 的顶层 helper 与 alpha.2 的 provider 方法。
-// 包私有 /pomodoro RPC 只承担 config.read 降级：settings 存在时返回三层
+// 包私有 /pomodoro RPC 的 config.read 降级：settings 存在时返回三层
 // 解析值，缺席或卸载时退回组合 entry。旧宿主接口用隔离 mock 验证。
 
 const mockModuleUrl = (source) => "data:text/javascript," + encodeURIComponent(source);
@@ -120,7 +123,7 @@ function createSettingsProvider(Config, initial = {}) {
   return provider;
 }
 
-function createContext({ provider, fetchRoutes = false } = {}) {
+function createContext({ provider, fetchRoutes = false, home } = {}) {
   const captured = { rpc: new Map(), effects: [], injected: [], fetchRoutes: [] };
   const ctx = {
     connection: {
@@ -142,6 +145,10 @@ function createContext({ provider, fetchRoutes = false } = {}) {
     },
     inject(deps, install) {
       captured.injected.push(deps);
+      if (deps[0] === "profileContext") {
+        if (home) install({ profileContext: { home } });
+        return;
+      }
       if (provider !== undefined) {
         const settingsCtx = {
           settings: provider,
@@ -187,7 +194,7 @@ for (const [host, api] of [
     assert.ok(entry);
     assert.equal(typeof entry.handler, "function");
     assert.deepEqual(entry.options, { authority: "loopback" });
-    assert.deepEqual(captured.injected, [["settings"]]);
+    assert.deepEqual(captured.injected, [["settings"], ["profileContext"]]);
   });
 
   test(`${host}：fetch 路由可用时不再注册 rpc 通道`, async () => {
@@ -196,7 +203,9 @@ for (const [host, api] of [
     const { ctx, captured } = createContext({ fetchRoutes: true });
     apply(ctx, { focusMinutes: 40 });
     assert.equal(captured.rpc.size, 0, "fetch 可用时不应注册 rpc 通道");
-    assert.equal(captured.fetchRoutes.length, 1);
+    assert.equal(captured.fetchRoutes.length, 2);
+    assert.equal(captured.fetchRoutes[1].path, "/api/pomodoro/stats");
+    assert.deepEqual(captured.fetchRoutes[1].methods, ["POST"]);
     const route = captured.fetchRoutes[0];
     assert.equal(route.path, "/api/pomodoro/config");
     assert.deepEqual(route.methods, ["GET"]);
@@ -269,3 +278,27 @@ for (const [host, api] of [
     await assert.rejects(() => rpcOf(captured)("settings.save", {}), /未知端点/);
   });
 }
+
+test("同一 DSH_HOME 的 POST 与回环 RPC 共享统计，重复写入仅记一次", async (tc) => {
+  const home = await mkdtemp(join(tmpdir(), "dsh-pomodoro-api-"));
+  tc.after(() => rm(home, { recursive: true, force: true }));
+  const web = createContext({ home, fetchRoutes: true });
+  const desktop = createContext({ home });
+  alphaApi.apply(web.ctx, {});
+  legacyApi.apply(desktop.ctx, {});
+  const route = web.captured.fetchRoutes.find((item) => item.path === "/api/pomodoro/stats");
+  const post = (batches) => route.fetch(new Request("http://localhost" + route.path, {
+    method: "POST", body: JSON.stringify(batches),
+  }));
+  const day = new Date().toISOString().slice(0, 10);
+  const rows = [{ day, task: null, count: 3, ms: 180000 }];
+  const batch = { id: "a", count: 3, ms: 180000, rows };
+  assert.equal((await post([{ id: "import", count: 3, ms: 0, rows: [] }])).status, 400);
+  const response = await post([batch]);
+  assert.equal(response.headers.get("cache-control"), "private, no-store");
+  assert.deepEqual(await response.json(), { ok: true, value: { count: 3, ms: 180000, rows } });
+  const rpc = rpcOf(desktop.captured);
+  assert.equal((await rpc("stats.sync", { batches: [batch, { ...batch, id: "b" }] })).value.count, 6);
+  assert.equal((await post([{ ...batch, id: "c" }, { ...batch, count: -1 }])).status, 400);
+  assert.equal((await (await post([])).json()).value.count, 6);
+});
