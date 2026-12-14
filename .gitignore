@@ -9,6 +9,11 @@ debug.html
 gui-test-screenshots/
 .playwright-mcp/
 
+# Local validation reports and screenshots
+/docs/local/
+/docs/validation-*.md
+/docs/images/validation-*
+
 # Local configuration and secrets
 .env
 .env.*
