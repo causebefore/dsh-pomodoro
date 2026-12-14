@@ -86,8 +86,8 @@
 
 | 组件 | 要求 |
 |---|---|
-| DeepSeek Harness | v0.5.8 已实测 `0.2.2-rc.5`、`0.2.2-rc.4`、`0.1.0-rc.7`；验证范围见[验证记录](docs/validation-v0.5.8.zh.md) |
-| Node.js | 插件支持 `^22.19.0` 或 `>=24.0.0`；DSH 0.2.2 rc 宿主要求 `>=24.9.0` |
+| DeepSeek Harness | v0.5.9 面向 `0.3.0-rc.1` 和 `0.3.0-rc.2`，保留旧版兼容路径 |
+| Node.js | DSH 0.3.0-rc.2 的 npm 运行时要求 `^24.22.3` 或 `>=26.13.1` |
 | DSH profile | `web`；headless profile 不提供界面 |
 | pnpm | 可从命令行使用 |
 

@@ -195,3 +195,38 @@ for (const modernSettings of [true]) {
     second.dispose();
   });
 }
+
+test("本机 configForms 就绪后直接开始，不等待或应用陈旧 GET", async () => {
+  const { tab } = await readyTab({
+    modernSettings: true,
+    settingsRead: { focusMinutes: 32 },
+    fetch: async () => ({ status: 200, json: async () => ({ ok: true, value: { ...VALUE, focusMinutes: 1 } }) }),
+  });
+  assert.equal(tab.fetchCalls.length, 0);
+  await tab.api.engine.toggleRun();
+  assert.equal(tab.api.engine.get().totalMs, 32 * 60 * 1000);
+  tab.dispose();
+});
+
+test("官方配置恢复后忽略在途的降级响应，两个标签均保留 32 分钟", async () => {
+  const environment = createSharedEnvironment();
+  let reply;
+  const response = new Promise((resolve) => { reply = resolve; });
+  const a = environment.createTab({ modernSettings: true, settingsUnavailable: true, fetch: () => response });
+  const b = environment.createTab({ modernSettings: true, settingsRead: { focusMinutes: 32 } });
+  await environment.flush();
+  assert.equal(a.fetchCalls.length, 1);
+  a.provideSettings({ focusMinutes: 32 });
+  await environment.flush();
+  assert.equal(a.api.isRuntimeReady(), true);
+  reply({ status: 200, json: async () => ({ ok: true, value: { ...VALUE, focusMinutes: 1 } }) });
+  await environment.flush();
+  await a.api.whenIdle();
+  await b.api.engine.toggleRun();
+  await environment.flush();
+  for (const tab of [a, b]) {
+    assert.equal(tab.api.engine.get().totalMs, 32 * 60 * 1000);
+    assert.equal(tab.api.engine.get().running, true);
+    tab.dispose();
+  }
+});
