@@ -246,12 +246,16 @@ The project has no build step: `lib/client.js` is the browser bundle that is pub
 | `lib/migrate-settings.js` | Restricted legacy settings reads, validation, and one-time migration |
 | `lib/client.js` | Browser timer engine, React UI, slot registration, locale messages, and settings synchronization |
 | `assets/sounds/deep-ding.mp3` | Source for the CC0 completion sound; its runtime bytes are embedded in the client bundle |
+| `docs/plugin/` | English and Chinese plugin descriptions included in the npm package |
 | `docs/images/` | Chinese and English README screenshots plus the GitHub Social Preview image |
+| `docs/security-review.zh.md` | Pre-release security checks and notes on false positives |
 | `cordis.patch.yml` | Inserts the plugin service into the DSH Web composition |
 | `package.json` | Exports, peer ranges, bundle declaration, and npm publication allowlist |
 | `.github/workflows/publish.yml` | Trusted Publishing workflow from a GitHub Release to npm |
 
 ### Release workflow
+
+Keep validation reports, review results, and test screenshots for each version in `docs/local/`. Git ignores this directory.
 
 1. Complete development and validation on `dev`, then update the version in `package.json`.
 2. Merge `dev` into `main` through a release pull request.

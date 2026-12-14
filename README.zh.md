@@ -246,12 +246,16 @@ npm pack --dry-run
 | `lib/migrate-settings.js` | 旧设置的受限读取、字段校验及一次性迁移 |
 | `lib/client.js` | 浏览器计时引擎、React UI、slot 注册、locale 文案和设置同步 |
 | `assets/sounds/deep-ding.mp3` | CC0 低沉提示音源文件；运行时字节嵌入客户端 bundle |
+| `docs/plugin/` | 随 npm 包分发的中英文插件详情 |
 | `docs/images/` | 中英文 README 截图与 GitHub Social Preview 图片 |
+| `docs/security-review.zh.md` | 发布前的安全审查步骤和误报说明 |
 | `cordis.patch.yml` | 向 DSH Web 组合插入插件服务 |
 | `package.json` | exports、peer 范围、bundle 声明和 npm 发布清单 |
 | `.github/workflows/publish.yml` | GitHub Release 到 npm 的可信发布流程 |
 
 ### 发布流程
+
+各版本的验证报告、审查结果和测试截图保存在本地 `docs/local/`。Git 会忽略该目录。
 
 1. 在 `dev` 完成开发和验证，并更新 `package.json` 版本。
 2. 通过发布 PR 将 `dev` 合入 `main`。
