@@ -75,7 +75,7 @@ test("专注绑定开始时的主会话，切换项目后暂停和继续沿用�
 test("热力图覆盖近 365 个本地日期，按日汇总多个会话并排除过期数据", async (tc) => {
   const now = new Date(2024, 2, 1, 8).getTime();
   const env = createSharedEnvironment(now);
-  env.seed(runtimeSnapshot({ updatedAt: now, stats: { ms: 240000, rows: [
+  env.seedLegacy(runtimeSnapshot({ updatedAt: now, stats: { ms: 240000, rows: [
     { day: "2023-03-02", count: 1, ms: 60000, task: null },
     { day: "2024-02-29", count: 1, ms: 60000, task: null },
     { day: "2024-03-01", count: 1, ms: 60000, task: null },

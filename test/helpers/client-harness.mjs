@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 
 const CLIENT_SOURCE = await readFile(new URL("../../lib/client.js", import.meta.url), "utf8");
-const RUNTIME_STORAGE_KEY = "dsh-pomodoro.runtime.v1";
+const RUNTIME_STORAGE_KEY = "dsh-pomodoro.runtime.v2";
 
 const DEFAULT_SETTINGS = {
   focusMinutes: 25,
@@ -29,7 +29,7 @@ export function runtimeSnapshot(overrides = {}) {
   const running = overrides.running ?? false;
   const updatedAt = overrides.updatedAt ?? 100000;
   return {
-    version: 1,
+    version: 2,
     revision: 1,
     transitionSeq: 0,
     phase: "focus",
@@ -443,6 +443,7 @@ export function createSharedEnvironment(initialNow = 100000) {
     setNow(value) { now = value; },
     advance(ms) { now += ms; },
     seed(snapshot) { storageData.set(RUNTIME_STORAGE_KEY, JSON.stringify(snapshot)); },
+    seedLegacy(snapshot) { storageData.set("dsh-pomodoro.runtime.v1", JSON.stringify({ ...snapshot, version: 1 })); },
     seedRaw(raw) { storageData.set(RUNTIME_STORAGE_KEY, raw); },
     seedKey(key, raw) { storageData.set(key, raw); },
     readKey(key) {

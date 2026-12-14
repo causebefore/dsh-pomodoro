@@ -244,7 +244,7 @@ test("同 revision 的存储最终值不同也会同步到本地", async () => {
     totalMs: 5000,
     remainingMs: 5000,
   }));
-  tab.emitWindow("storage", { key: "dsh-pomodoro.runtime.v1" });
+  tab.emitWindow("storage", { key: "dsh-pomodoro.runtime.v2" });
   await environment.flush();
   assert.equal(tab.api.engine.get().phase, "break");
   assert.equal(tab.api.engine.get().remainingMs, 5000);
@@ -339,7 +339,7 @@ test("损坏或不兼容快照会安全回退，后续操作仍可重新持久�
   const now = 100000;
   const invalidRecords = [
     "{broken-json",
-    JSON.stringify(runtimeSnapshot({ version: 2 })),
+    JSON.stringify(runtimeSnapshot({ version: 3 })),
     JSON.stringify(runtimeSnapshot({ phase: "invalid" })),
     JSON.stringify(runtimeSnapshot({ running: true, deadlineAt: null, remainingMs: null })),
     JSON.stringify(runtimeSnapshot({ remainingMs: null })),
@@ -369,7 +369,7 @@ test("损坏或不兼容快照会安全回退，后续操作仍可重新持久�
     await environment.flush();
 
     const persisted = environment.read();
-    assert.equal(persisted.version, 1);
+    assert.equal(persisted.version, 2);
     assert.equal(persisted.running, true);
     assert.equal(persisted.deadlineAt, environment.now + 10000);
     tab.dispose();
@@ -407,7 +407,7 @@ test("每四次自然完成进入长休息，跳过不推进轮数，刷新保�
 test("跨日离线完成按截止日期入账，继承旧版次数但不推算时长", async () => {
   const deadline = new Date(2026, 11, 13, 23, 59).getTime();
   const env = createSharedEnvironment(deadline + 300000);
-  env.seed(runtimeSnapshot({
+  env.seedLegacy(runtimeSnapshot({
     running: true, pomos: 5, totalMs: 1800000, updatedAt: deadline - 1800000, deadlineAt: deadline,
   }));
   const tab = env.createTab();
@@ -458,7 +458,7 @@ test("两个标签页迁移同一份历史，宿主写入后响应丢失，重�
   const host = statsHost(tc, env);
   const task = { id: "a", project: "demo", title: "first" };
   const rows = [{ day: "2026-12-14", task, count: 1, ms: 60000 }];
-  env.seed(runtimeSnapshot({ pomos: 3, updatedAt: env.now, stats: { ms: 60000, rows } }));
+  env.seedLegacy(runtimeSnapshot({ pomos: 3, updatedAt: env.now, stats: { ms: 60000, rows } }));
   const lost = async (...args) => {
     await host(...args);
     throw new Error("lost response");
@@ -477,6 +477,42 @@ test("两个标签页迁移同一份历史，宿主写入后响应丢失，重�
   assert.equal("stats" in env.read(), false);
   assert.equal(env.writesOutsideLock, 0);
   restored.dispose();
+});
+
+test("旧标签页写回 v1 后，新版仍从 v2 恢复，不再导入旧次数", async (tc) => {
+  const env = createSharedEnvironment();
+  const fetch = statsHost(tc, env);
+  env.seedLegacy(runtimeSnapshot({ pomos: 5 }));
+  const first = env.createTab({ fetch });
+  await waitUntilReady(env, first);
+  await env.flush(40);
+  assert.equal(first.api.engine.get().stats.count, 5);
+  assert.equal(env.read().version, 2);
+  first.dispose();
+
+  env.seedLegacy(runtimeSnapshot({ pomos: 5, running: true, revision: 10 }));
+  const next = env.createTab({ fetch });
+  await waitUntilReady(env, next);
+  next.api.engine.toggleOpen();
+  await env.flush(40);
+  assert.equal(next.api.engine.get().running, false);
+  assert.equal(next.api.engine.get().stats.count, 5);
+  assert.equal(env.writesOutsideLock, 0);
+  next.dispose();
+});
+
+test("已有同步队列的 v1 快照沿用原批次号，已确认的累计次数不再上传", async (tc) => {
+  const env = createSharedEnvironment();
+  const fetch = statsHost(tc, env);
+  const batch = { id: "existing", count: 1, ms: 60000, rows: [] };
+  await fetch("/api/pomodoro/stats", { method: "POST", body: JSON.stringify([batch]) });
+  env.seedLegacy(runtimeSnapshot({ pomos: 5, pendingStats: [batch] }));
+  const tab = env.createTab({ fetch });
+  await waitUntilReady(env, tab);
+  await env.flush(40);
+  assert.equal(tab.api.engine.get().stats.count, 1);
+  assert.deepEqual(env.read().pendingStats, []);
+  tab.dispose();
 });
 
 test("统计请求进行中仍能结算下一轮，旧响应仅确认已发送的记录", async (tc) => {
