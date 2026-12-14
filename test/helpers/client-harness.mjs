@@ -7,6 +7,8 @@ const RUNTIME_STORAGE_KEY = "dsh-pomodoro.runtime.v1";
 const DEFAULT_SETTINGS = {
   focusMinutes: 25,
   breakMinutes: 5,
+  longBreakMinutes: 15,
+  longBreakEvery: 4,
   autoStartBreaks: true,
   autoStartFocus: false,
   completionSound: false,
@@ -381,7 +383,7 @@ export function createSharedEnvironment(initialNow = 100000) {
     new vm.Script(CLIENT_SOURCE, { filename: "lib/client.js" }).runInContext(context);
     const clientModule = loadedModule.factory((name) => {
       if (name === "react") return options.react ?? {};
-      if (name === "@deepseek-ai/dsh-client-ui-primitives") return { Button: "button", Input: "input", Toast() {} };
+      if (name === "@deepseek-ai/dsh-client-ui-primitives") return { Button: "button", Input: "input", Modal: "dialog", Toast() {} };
       throw new Error(`Unexpected client dependency: ${name}`);
     });
     clientModule.apply(ctx);

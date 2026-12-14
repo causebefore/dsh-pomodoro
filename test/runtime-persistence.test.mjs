@@ -173,6 +173,9 @@ test("两个标签页同时到期时全局只结算并发布一次", async () =>
   const settled = environment.read();
   assert.equal(settled.phase, "break");
   assert.equal(settled.running, false);
+  assert.equal(settled.stats.rows.length, 1);
+  assert.equal(settled.stats.rows[0].count, 1);
+  assert.equal(settled.stats.ms, settled.stats.rows[0].ms);
   assert.equal(settled.pomos, 1);
   assert.equal(settled.transitionSeq, 1);
   assert.equal(firstTab.completions.length + secondTab.completions.length, 1);
@@ -355,4 +358,78 @@ test("损坏或不兼容快照会安全回退，后续操作仍可重新持久�
     assert.equal(persisted.deadlineAt, environment.now + 10000);
     tab.dispose();
   }
+});
+
+test("每四次自然完成进入长休息，跳过不推进轮数，刷新保留长休息", async () => {
+  const env = createSharedEnvironment();
+  const tab = env.createTab({ debugFocusMs: 1000, debugBreakMs: 2000 });
+  await waitUntilReady(env, tab);
+  const engine = tab.api.engine;
+  await engine.skip();
+  await engine.skip();
+  for (let i = 1; i <= 4; i++) {
+    await engine.toggleRun();
+    env.advance(1000);
+    await tab.api.reconcile();
+    assert.equal(env.read().pomos, i);
+    assert.equal(env.read().phase, i === 4 ? "longBreak" : "break");
+    assert.equal(env.read().totalMs, i === 4 ? 900000 : 2000);
+    if (i < 4) await engine.skip();
+  }
+  tab.dispose();
+  env.advance(45000);
+  const restored = env.createTab();
+  await waitUntilReady(env, restored);
+  assert.equal(restored.api.engine.get().remainingMs, 855000);
+  env.advance(855000);
+  await restored.api.reconcile();
+  assert.equal(env.read().phase, "focus");
+  assert.equal(env.read().pomos, 4);
+  restored.dispose();
+});
+
+test("跨日离线完成按截止日期入账，继承旧版次数但不推算时长", async () => {
+  const deadline = new Date(2026, 11, 13, 23, 59).getTime();
+  const env = createSharedEnvironment(deadline + 300000);
+  env.seed(runtimeSnapshot({
+    running: true, pomos: 5, totalMs: 1800000, updatedAt: deadline - 1800000, deadlineAt: deadline,
+  }));
+  const tab = env.createTab();
+  await waitUntilReady(env, tab);
+  assert.equal(env.read().pomos, 6);
+  assert.equal(tab.api.engine.get().today, "2026-12-14");
+  assert.deepEqual(env.read().stats, {
+    ms: 1800000, rows: [{ day: "2026-12-13", task: null, count: 1, ms: 1800000 }],
+  });
+  tab.dispose();
+});
+
+test("重置、跳过、休息不入账，重复专注按日合计，暂停时间不计入", async () => {
+  const env = createSharedEnvironment(new Date(2026, 11, 14, 10).getTime());
+  const tab = env.createTab({ debugFocusMs: 60000, debugBreakMs: 2000 });
+  await waitUntilReady(env, tab);
+  const { engine } = tab.api;
+  await engine.toggleRun();
+  env.advance(9000);
+  await engine.reset();
+  await engine.skip();
+  await engine.skip();
+  for (let i = 0; i < 2; i++) {
+    await engine.toggleRun();
+    env.advance(10000);
+    await engine.toggleRun();
+    env.advance(35000);
+    await engine.toggleRun();
+    env.advance(50000);
+    await tab.api.reconcile();
+    env.advance(2000);
+    await tab.api.reconcile();
+  }
+  assert.deepEqual(env.read().stats, {
+    ms: 120000, rows: [{ day: "2026-12-14", task: null, count: 2, ms: 120000 }],
+  });
+  env.advance(86400000);
+  tab.runIntervals();
+  assert.equal(engine.get().today, "2026-12-15");
+  tab.dispose();
 });

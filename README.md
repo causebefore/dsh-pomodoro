@@ -73,7 +73,8 @@ Supports light and dark themes, a compact mini mode, and configuration through D
 - **Complete timer controls:** Start, pause, reset, or skip a phase, with a circular progress indicator, phase status, and completed-focus count.
 - **Cross-session recovery:** Reloading DSH—or reopening it after closing a tab or restarting the browser—resumes from the original deadline. If the active phase expired while DSH was closed, it is settled once.
 - **Low-distraction mini mode:** Collapse the panel to the phase, countdown, and primary control while retaining drag, expand, and close actions.
-- **Configurable cycles:** Set focus and break durations independently, and choose whether breaks or the next focus session start automatically.
+- **Configurable cycles:** Choose separate focus, short break and long break durations. By default, every fourth completed focus session earns a long break.
+- **Focus statistics:** See today’s completed sessions and time, a year of activity and a breakdown by project and session.
 - **Completion feedback:** Always receive an in-app DSH reminder when a phase ends, with optional sound and background system notifications.
 - **DSH language support:** Follows the DSH global locale for Chinese and English. Switching languages updates the mounted plugin UI without resetting the timer or unsaved settings draft.
 - **Interface-aware:** Adapts to DSH light and dark themes, keyboard operation, and the reduced-motion preference.
@@ -131,14 +132,26 @@ Click the sidebar 🍅 button to open or close the panel. Drag the title bar to 
 | Skip | Move to the next phase and keep it paused |
 | Mini / Expand | Switch between the low-obstruction layout and full controls |
 
+### Focus statistics
+
+[Light theme](docs/images/pomodoro-stats-light.png) · [Dark theme](docs/images/pomodoro-stats-dark.png)
+
+Select **Stats** at the bottom of the expanded timer to see today's totals, the last 7 days and all-time totals. Hover over the 365-day calendar to inspect a date. Filter by day, week or year, then expand a project to see its sessions.
+
+Each focus period belongs to the DSH session and workspace selected when it starts. Switching workspaces or resuming a paused timer preserves that choice. Only completed focus periods count, using the local date of the original deadline. Pauses, breaks, resets and skips add no time. The timer also works without an active session.
+
+The browser stores session IDs, titles, project names and daily totals for this DSH origin. The plugin does not read chat messages. Tabs at the same origin share the last 365 days of detail and cumulative totals. Clearing site data removes them. Previous completion counts carry over, and time tracking starts with this update.
+
 ## Settings and Notifications
 
-On newer DSH hosts, go to **Plugins → Pomodoro** in the sidebar. On older hosts, use **Settings → Plugins → Plugin configuration → Pomodoro**. Both provide the same six settings.
+On newer DSH hosts, go to **Plugins → Pomodoro** in the sidebar. On older hosts, use **Settings → Plugins → Plugin configuration → Pomodoro**. Both provide the same eight settings.
 
 | Setting | Default | Behavior |
 |---|---:|---|
 | Focus duration | 25 minutes | Full duration of each focus phase; accepts an integer from 1 to 240 minutes |
-| Break duration | 5 minutes | Full duration of each break phase; accepts an integer from 1 to 240 minutes |
+| Short break | 5 minutes | Choose 1 to 240 minutes |
+| Long break | 15 minutes | Choose 1 to 240 minutes |
+| Focus sessions per long break | 4 | A long break replaces the short break after every 1 to 12 completed sessions |
 | Start breaks automatically | On | Start the break when a focus phase ends naturally |
 | Start the next focus session automatically | Off | Start the next focus session when a break ends naturally |
 | Play a sound when a phase ends | Off | Play the completion sound three times; a preview is available |
@@ -150,7 +163,7 @@ On newer DSH hosts that persist remote settings, authenticated remote browsers c
 
 ### Migrating older settings
 
-On hosts with the newer settings system, the plugin automatically reads the `dsh-pomodoro` section of `$DSH_HOME/settings.yaml`, falling back to `settings.yaml.imported` when the original is absent. It imports only the six valid fields listed above and only fills fields that are not explicitly configured in the newer configuration. The original file is preserved; invalid fields are skipped with a diagnostic in the host log.
+On hosts with the newer settings system, the plugin automatically reads the `dsh-pomodoro` section of `$DSH_HOME/settings.yaml`, falling back to `settings.yaml.imported` when the original is absent. It imports only the eight valid fields listed above and only fills fields that are not explicitly configured in the newer configuration. The original file is preserved; invalid fields are skipped with a diagnostic in the host log.
 
 The host saves the imported values and an internal completion marker in one write. **Clear custom settings** restores inherited values without importing old values again after a restart. If reading or writing fails, existing configuration is preserved. Fix the old file format or permissions and restart to retry, or configure the plugin from its detail page.
 
