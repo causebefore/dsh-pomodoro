@@ -109,3 +109,36 @@ test("长休息间隔限制在 1 到 12，保存后可清除并恢复默认值",
   assert.equal(number("longBreak-minutes").props.value, "15");
   assert.equal(number("longBreakEvery").props.value, "4");
 });
+
+test("测试通知在前台直接发送，点击只展开面板，不改草稿或持久化开关", async (t) => {
+  const sent = [];
+  class Notification {
+    static permission = "default";
+    static async requestPermission() { return this.permission = "granted"; }
+    constructor(title, options) { Object.assign(this, { title, options }); sent.push(this); }
+    close() { this.closed = true; }
+  }
+  const ui = await mountSettings(t, { Notification });
+  await act(async () => { await ui.button("action.testNotification").props.onClick(); });
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].title, "notification.test.title");
+  assert.equal(sent[0].options.silent, true);
+  assert.equal(ui.notification().props.checked, false);
+  assert.equal(ui.button("action.save").props.disabled, true);
+  assert.equal(ui.tab.mutations.length, 0);
+  sent[0].onclick();
+  assert.equal(ui.tab.api.engine.get().open, true);
+  assert.equal(sent[0].closed, true);
+  assert.equal(ui.tab.api.engine.get().running, false);
+});
+
+test("系统拒绝显示测试通知时反馈失败，原有设置保持不变", async (t) => {
+  class Notification {
+    static permission = "granted";
+    constructor() { throw new Error("not available"); }
+  }
+  const ui = await mountSettings(t, { Notification });
+  await act(async () => { await ui.button("action.testNotification").props.onClick(); });
+  assert.match(JSON.stringify(ui.view.toJSON()), /notice\.notification\.failed/);
+  assert.equal(ui.button("action.save").props.disabled, true);
+});

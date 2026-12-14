@@ -177,6 +177,7 @@ export function createSharedEnvironment(initialNow = 100000) {
 
     const window = {
       localStorage,
+      focus() { emit(windowListeners, "focus"); },
       matchMedia: () => ({ matches: !!options.smallWindow, addEventListener() {}, removeEventListener() {} }),
       navigator: { locks: options.withLocks === false ? undefined : lockManager },
       crypto: { randomUUID: () => `${tabId}-uuid-${++uuidSequence}` },
