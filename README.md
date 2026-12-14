@@ -33,7 +33,7 @@
 
 ## Interface Preview
 
-Supports light and dark themes, a compact mini mode, and configuration through DSH plugin settings.
+Preview the timer, mini mode, focus statistics, and plugin settings in DSH.
 
 <table>
   <tr>
@@ -51,6 +51,21 @@ Supports light and dark themes, a compact mini mode, and configuration through D
 <p align="center">
   <img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-mini-en.png" alt="Mini Pomodoro panel showing only the phase, countdown, and primary control" width="240">
 </p>
+
+### Focus calendar and project breakdown
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-stats-light-en.png" alt="Focus statistics in the light theme showing a 365-day calendar and time by project and session" width="800">
+</p>
+
+<details>
+<summary>Focus statistics in the dark theme</summary>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-stats-dark-en.png" alt="Focus statistics in the dark theme showing a 365-day calendar and time by project and session" width="800">
+</p>
+
+</details>
 
 ### Settings
 
@@ -136,7 +151,7 @@ The expanded timer shows your place in the current cycle on this device. For exa
 
 ### Focus statistics
 
-[Light theme](docs/images/pomodoro-stats-light.png) · [Dark theme](docs/images/pomodoro-stats-dark.png)
+[Light theme](docs/images/pomodoro-stats-light-en.png) · [Dark theme](docs/images/pomodoro-stats-dark-en.png)
 
 After completing a focus session, select **Stats** at the bottom of the expanded timer to see today's totals, the last 7 days and all-time totals. Hover over or tap a date in the 365-day calendar to see its details. Scroll horizontally on narrow screens. Filter by day, week or year, then expand a project to see its sessions.
 

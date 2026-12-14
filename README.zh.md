@@ -33,7 +33,7 @@
 
 ## 界面预览
 
-支持明暗主题、迷你模式和 DSH 插件配置。
+以下是番茄钟在 DSH 中的完整浮窗、迷你模式、专注统计和设置页面。
 
 <table>
   <tr>
@@ -51,6 +51,21 @@
 <p align="center">
   <img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-mini.png" alt="只显示阶段、倒计时和主要控制的迷你番茄钟" width="240">
 </p>
+
+### 专注热力图与项目统计
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-stats-light.png" alt="浅色主题下的专注统计，展示近 365 天的热力图和各项目、会话的专注时长" width="800">
+</p>
+
+<details>
+<summary>深色主题专注统计</summary>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-stats-dark.png" alt="深色主题下的专注统计，展示近 365 天的热力图和各项目、会话的专注时长" width="800">
+</p>
+
+</details>
 
 ### 设置页面
 
