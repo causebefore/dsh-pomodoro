@@ -467,7 +467,7 @@ test("两个标签页迁移同一份历史，宿主写入后响应丢失，重�
   await Promise.all(tabs.map((tab) => waitUntilReady(env, tab)));
   await env.flush(40);
   assert.equal(env.read().pendingStats.length, 1);
-  assert.equal(tabs[0].api.engine.get().statsOffline, true);
+  assert.equal(tabs[0].api.engine.get().statsError, "stats.offline");
   for (const tab of tabs) tab.dispose();
   const restored = env.createTab({ fetch: host });
   await waitUntilReady(env, restored);
@@ -513,6 +513,76 @@ test("已有同步队列的 v1 快照沿用原批次号，已确认的累计次�
   assert.equal(tab.api.engine.get().stats.count, 1);
   assert.deepEqual(env.read().pendingStats, []);
   tab.dispose();
+});
+
+test("写入失败时不发送历史和到期批次，重开后只入账一次", async (tc) => {
+  const env = createSharedEnvironment(102000);
+  const fetch = statsHost(tc, env);
+  env.seedLegacy(runtimeSnapshot({ pomos: 3, running: true, totalMs: 10000, deadlineAt: 101000 }));
+  const broken = env.createTab({ fetch, storageSetError: true });
+  await waitUntilReady(env, broken);
+  broken.api.engine.toggleOpen();
+  await env.flush(60);
+  assert.equal(broken.api.engine.get().statsError, "stats.unsaved");
+  assert.equal(broken.api.engine.get().pendingStats.length, 2);
+  assert.equal(broken.fetchCalls.length, 0);
+  assert.equal(env.read(), null);
+  broken.dispose();
+
+  const restored = env.createTab({ fetch });
+  await waitUntilReady(env, restored);
+  await env.flush(60);
+  assert.equal(restored.api.engine.get().stats.count, 4);
+  assert.equal(restored.api.engine.get().stats.ms, 10000);
+  assert.deepEqual(env.read().pendingStats, []);
+  restored.dispose();
+});
+
+test("同一页面恢复写入后，重开浮窗会先保存待同步记录再发送", async (tc) => {
+  const env = createSharedEnvironment();
+  const host = statsHost(tc, env);
+  const options = { debugFocusMs: 60000, fetch: async (url, request) => {
+    assert.deepEqual(JSON.parse(request.body), env.read().pendingStats);
+    return host(url, request);
+  } };
+  const tab = env.createTab(options);
+  await waitUntilReady(env, tab);
+  await tab.api.engine.toggleRun();
+  options.storageSetError = true;
+  env.advance(60000);
+  await tab.api.reconcile();
+  await env.flush(60);
+  assert.equal(tab.api.engine.get().statsError, "stats.unsaved");
+  assert.equal(tab.fetchCalls.length, 0);
+  options.storageSetError = false;
+  tab.api.engine.toggleOpen();
+  await env.flush(60);
+  assert.equal(tab.api.engine.get().stats.count, 1);
+  assert.equal(tab.api.engine.get().statsError, null);
+  assert.deepEqual(env.read().pendingStats, []);
+  tab.dispose();
+});
+
+test("写入失败的页面重试时，沿用另一页已保存的迁移结果", async (tc) => {
+  const env = createSharedEnvironment();
+  const fetch = statsHost(tc, env);
+  env.seedLegacy(runtimeSnapshot({ pomos: 3 }));
+  const options = { storageSetError: true, fetch };
+  const first = env.createTab(options);
+  await waitUntilReady(env, first);
+  first.api.engine.toggleOpen();
+  await env.flush(60);
+  const second = env.createTab({ fetch });
+  await waitUntilReady(env, second);
+  await env.flush(60);
+  options.storageSetError = false;
+  first.emitWindow("focus");
+  await env.flush(80);
+  assert.equal(first.api.engine.get().stats.count, 3);
+  assert.equal(second.api.engine.get().stats.count, 3);
+  assert.deepEqual(env.read().pendingStats, []);
+  first.dispose();
+  second.dispose();
 });
 
 test("统计请求进行中仍能结算下一轮，旧响应仅确认已发送的记录", async (tc) => {

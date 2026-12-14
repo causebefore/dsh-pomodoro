@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
 import { act, create } from "react-test-renderer";
-import { createSharedEnvironment, runtimeSnapshot } from "./helpers/client-harness.mjs";
+import { createSharedEnvironment, Deferred, runtimeSnapshot } from "./helpers/client-harness.mjs";
 
 const t = (key, params = {}) => key + Object.values(params).join(" ");
 
@@ -40,6 +40,20 @@ test("表盘按本端完成次数显示轮次，跳过不进位，重置仅在�
   await act(async () => { await tab.api.reconcile(); await tab.api.engine.skip(); });
   assert.match(round(), /2\/2/);
   assert.equal(reset().props.disabled, true);
+});
+
+test("首次查询返回前显示加载状态，有记录时不闪现首次使用提示", async (tc) => {
+  const env = createSharedEnvironment();
+  const query = new Deferred();
+  const { view } = await mountPanel(tc, env, "A", { fetch: () => query.promise });
+  await act(async () => { view.root.findByProps({ className: "pomo-summary" }).props.onClick(); });
+  assert.equal(view.root.findByProps({ role: "status" }).children[0], "stats.loading");
+  assert.equal(view.root.findAllByProps({ className: "pomo-first" }).length, 0);
+  await act(async () => {
+    query.resolve({ status: 200, json: async () => ({ value: { count: 1, ms: 0, rows: [] } }) });
+  });
+  assert.equal(view.root.findAllByProps({ className: "pomo-metrics" }).length, 1);
+  assert.equal(view.root.findAllByProps({ className: "pomo-first" }).length, 0);
 });
 
 test("无记录时显示首次使用提示，返回计时器不启动计时", async (tc) => {
