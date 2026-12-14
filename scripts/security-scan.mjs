@@ -28,6 +28,7 @@ const note = (rule, where, detail) => findings.push({ level: "INFO", rule, where
 /** 发布面文件清单（与 package.json files + npm 自动项对齐）。 */
 const PUBLISHED = [
   "lib/index.js",
+  "lib/focus-stats.js",
   "lib/client.js",
   "lib/migrate-settings.js",
   "cordis.patch.yml",
@@ -55,9 +56,11 @@ const LINE_RULES = [
     pattern: /\bfetch\s*\(|new\s+XMLHttpRequest|new\s+WebSocket\s*\(|sendBeacon\s*\(/,
     level: "FAIL",
     detail: "浏览器网络出口（fetch/XHR/WebSocket/sendBeacon）",
-    // 已知豁免：降级配置通道是同源相对路径只读 GET（0.1.2+ 宿主 fetch 路由），
-    // 见 docs/security-review.zh.md 误报台账。仅放行该字面量，任何其他 fetch 仍 FAIL。
-    exempt: (file, line) => file === "lib/client.js" && line.includes('fetch("/api/pomodoro/config")'),
+    // 仅允许插件注册的同源配置读取和统计同步。
+    exempt: (file, line) => file === "lib/client.js" && [
+      'const response = await fetch("/api/pomodoro/config");',
+      'const response = await fetch("/api/pomodoro/stats", {',
+    ].includes(line.trim()),
   },
   {
     rule: "net/node-module",
@@ -94,14 +97,17 @@ const LINE_RULES = [
     pattern: /require\s*\(\s*["'](node:)?fs(?:\/promises)?["']\)|from\s+["'](node:)?fs(?:\/promises)?["']/,
     level: "FAIL",
     detail: "Node 文件系统模块引入",
-    // 只允许迁移模块的精确只读导入；写入由宿主 configEditor 执行。
-    exempt: (file, line) => file === "lib/migrate-settings.js" && line === 'import { readFile } from "node:fs/promises";',
+    // 迁移读取旧设置，宿主统计模块只需创建插件自己的目录。
+    exempt: (file, line) => (file === "lib/migrate-settings.js" && line === 'import { readFile } from "node:fs/promises";')
+      || (file === "lib/focus-stats.js" && line === 'import { mkdirSync } from "node:fs";'),
   },
   {
     rule: "cred/access",
     pattern: /process\.env|\.credentials|credentials\.ya?ml|\/proc\/\d+\/environ/i,
     level: "FAIL",
     detail: "凭据 / 环境变量访问",
+    exempt: (file, line) => file === "lib/focus-stats.js"
+      && line.trim() === 'return process.env.DSH_HOME || join(homedir(), ".dsh");',
   },
   {
     rule: "persist/mechanism",
@@ -272,7 +278,7 @@ for (const [file, content] of Object.entries(sources)) {
     note("supplychain/lifecycle-scripts", "package.json", "无安装期生命周期脚本");
   }
 
-  const requiredFiles = ["lib/index.js", "lib/client.js", "lib/migrate-settings.js", "cordis.patch.yml"];
+  const requiredFiles = ["lib/index.js", "lib/focus-stats.js", "lib/client.js", "lib/migrate-settings.js", "cordis.patch.yml"];
   const missingFromFiles = requiredFiles.filter((f) => !pkg.files?.includes(f));
   const missingOnDisk = (pkg.files ?? []).filter((f) => !existsSync(join(root, f)));
   if (missingFromFiles.length > 0) {

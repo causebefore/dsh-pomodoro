@@ -28,7 +28,7 @@
   "main": "lib/index.js",
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "check": "node --check lib/index.js && node --check lib/client.js && node --check lib/migrate-settings.js && npm test",
+    "check": "node --check lib/index.js && node --check lib/focus-stats.js && node --check lib/client.js && node --check lib/migrate-settings.js && npm test",
     "prepublishOnly": "npm run check"
   },
   "exports": {
@@ -75,6 +75,7 @@
   },
   "files": [
     "lib/index.js",
+    "lib/focus-stats.js",
     "lib/client.js",
     "lib/migrate-settings.js",
     "cordis.patch.yml",

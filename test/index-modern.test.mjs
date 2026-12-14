@@ -75,7 +75,7 @@ test("新版只读接口读取实时配置且不暴露内部迁移标记", async
   const ctx = {
     fiber: {},
     effect: (setup) => setup(),
-    connection: { fetch: { register(value) { route = value; return () => {}; } } },
+    connection: { fetch: { register(value) { if (value.path === "/api/pomodoro/config") route = value; return () => {}; } } },
     inject(names, callback) {
       if (names[0] === "settings") callback({ effect: (setup) => setup(), settings: {
         configure(value, owner) { policy = { value, owner }; return () => {}; },

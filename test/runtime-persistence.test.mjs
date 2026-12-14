@@ -1,11 +1,26 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { syncFocusStats } from "../lib/focus-stats.js";
 
 import {
   createSharedEnvironment,
   Deferred,
   runtimeSnapshot,
 } from "./helpers/client-harness.mjs";
+
+function statsHost(tc, env) {
+  const home = mkdtempSync(join(tmpdir(), "dsh-pomodoro-stats-"));
+  tc.after(() => rmSync(home, { recursive: true, force: true }));
+  return async (url, options) => {
+    assert.equal(url, "/api/pomodoro/stats");
+    assert.equal(options.method, "POST");
+    const value = syncFocusStats(home, JSON.parse(options.body), new Date(env.now));
+    return { status: 200, json: async () => ({ ok: true, value }) };
+  };
+}
 
 async function waitUntilReady(environment, tab) {
   for (let index = 0; index < 20 && !tab.api.isRuntimeReady(); index += 1) {
@@ -173,9 +188,10 @@ test("两个标签页同时到期时全局只结算并发布一次", async () =>
   const settled = environment.read();
   assert.equal(settled.phase, "break");
   assert.equal(settled.running, false);
-  assert.equal(settled.stats.rows.length, 1);
-  assert.equal(settled.stats.rows[0].count, 1);
-  assert.equal(settled.stats.ms, settled.stats.rows[0].ms);
+  assert.equal(settled.pendingStats.length, 1);
+  assert.equal(settled.pendingStats[0].rows.length, 1);
+  assert.equal(settled.pendingStats[0].rows[0].count, 1);
+  assert.equal(settled.pendingStats[0].ms, settled.pendingStats[0].rows[0].ms);
   assert.equal(settled.pomos, 1);
   assert.equal(settled.transitionSeq, 1);
   assert.equal(firstTab.completions.length + secondTab.completions.length, 1);
@@ -398,15 +414,16 @@ test("跨日离线完成按截止日期入账，继承旧版次数但不推算�
   await waitUntilReady(env, tab);
   assert.equal(env.read().pomos, 6);
   assert.equal(tab.api.engine.get().today, "2026-12-14");
-  assert.deepEqual(env.read().stats, {
-    ms: 1800000, rows: [{ day: "2026-12-13", task: null, count: 1, ms: 1800000 }],
-  });
+  assert.deepEqual(env.read().pendingStats.map(({ id, ...batch }) => batch), [
+    { count: 5, ms: 0, rows: [] },
+    { count: 1, ms: 1800000, rows: [{ day: "2026-12-13", task: null, count: 1, ms: 1800000 }] },
+  ]);
   tab.dispose();
 });
 
-test("重置、跳过、休息不入账，重复专注按日合计，暂停时间不计入", async () => {
+test("重置、跳过、休息不入账，重复专注按日合计，暂停时间不计入", async (tc) => {
   const env = createSharedEnvironment(new Date(2026, 11, 14, 10).getTime());
-  const tab = env.createTab({ debugFocusMs: 60000, debugBreakMs: 2000 });
+  const tab = env.createTab({ debugFocusMs: 60000, debugBreakMs: 2000, fetch: statsHost(tc, env) });
   await waitUntilReady(env, tab);
   const { engine } = tab.api;
   await engine.toggleRun();
@@ -425,11 +442,80 @@ test("重置、跳过、休息不入账，重复专注按日合计，暂停时�
     env.advance(2000);
     await tab.api.reconcile();
   }
-  assert.deepEqual(env.read().stats, {
-    ms: 120000, rows: [{ day: "2026-12-14", task: null, count: 2, ms: 120000 }],
+  await env.flush(50);
+  assert.deepEqual(env.read().pendingStats, []);
+  assert.deepEqual(engine.get().stats, {
+    count: 2, ms: 120000, rows: [{ day: "2026-12-14", task: null, count: 2, ms: 120000 }],
   });
   env.advance(86400000);
   tab.runIntervals();
   assert.equal(engine.get().today, "2026-12-15");
   tab.dispose();
+});
+
+test("两个标签页迁移同一份历史，宿主写入后响应丢失，重开不重复记账", async (tc) => {
+  const env = createSharedEnvironment(new Date(2026, 11, 14, 10).getTime());
+  const host = statsHost(tc, env);
+  const task = { id: "a", project: "demo", title: "first" };
+  const rows = [{ day: "2026-12-14", task, count: 1, ms: 60000 }];
+  env.seed(runtimeSnapshot({ pomos: 3, updatedAt: env.now, stats: { ms: 60000, rows } }));
+  const lost = async (...args) => {
+    await host(...args);
+    throw new Error("lost response");
+  };
+  const tabs = [env.createTab({ fetch: lost }), env.createTab({ fetch: lost })];
+  await Promise.all(tabs.map((tab) => waitUntilReady(env, tab)));
+  await env.flush(40);
+  assert.equal(env.read().pendingStats.length, 1);
+  assert.equal(tabs[0].api.engine.get().statsOffline, true);
+  for (const tab of tabs) tab.dispose();
+  const restored = env.createTab({ fetch: host });
+  await waitUntilReady(env, restored);
+  await env.flush(40);
+  assert.deepEqual(restored.api.engine.get().stats, { count: 3, ms: 60000, rows });
+  assert.deepEqual(env.read().pendingStats, []);
+  assert.equal("stats" in env.read(), false);
+  assert.equal(env.writesOutsideLock, 0);
+  restored.dispose();
+});
+
+test("统计请求进行中仍能结算下一轮，旧响应仅确认已发送的记录", async (tc) => {
+  const env = createSharedEnvironment(new Date(2026, 11, 14, 10).getTime());
+  const host = statsHost(tc, env);
+  const first = new Deferred();
+  let sent = 0;
+  const tab = env.createTab({
+    debugFocusMs: 60000,
+    fetch: async (...args) => {
+      const response = await host(...args);
+      if (++sent === 1) await first.promise;
+      return response;
+    },
+  });
+  await waitUntilReady(env, tab);
+  for (let i = 0; i < 2; i++) {
+    await tab.api.engine.toggleRun();
+    env.advance(60000);
+    await tab.api.reconcile();
+    await tab.api.engine.skip();
+  }
+  assert.equal(env.read().pendingStats.length, 2);
+  first.resolve();
+  await env.flush(80);
+  assert.equal(tab.api.engine.get().stats.count, 2);
+  assert.equal(tab.api.engine.get().stats.ms, 120000);
+  assert.equal(sent, 2);
+  assert.deepEqual(env.read().pendingStats, []);
+  tab.dispose();
+});
+
+test("宿主只保留近 365 天的项目明细，过期专注仍计入累计值", (tc) => {
+  const home = mkdtempSync(join(tmpdir(), "dsh-pomodoro-retention-"));
+  tc.after(() => rmSync(home, { recursive: true, force: true }));
+  const rows = ["2023-03-02", "2023-03-03", "2024-02-29"].map((day) =>
+    ({ day, task: null, count: 1, ms: 60000 }));
+  const batch = { id: "legacy", count: 4, ms: 180000, rows };
+  const stats = syncFocusStats(home, [batch], new Date(2024, 2, 1));
+  assert.deepEqual(stats, { count: 4, ms: 180000, rows: rows.slice(1) });
+  assert.deepEqual(syncFocusStats(home, [batch], new Date(2025, 2, 1)), { count: 4, ms: 180000, rows: [] });
 });
