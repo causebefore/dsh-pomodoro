@@ -389,6 +389,7 @@ export function createSharedEnvironment(initialNow = 100000) {
     tab = {
       id: tabId,
       api: hook,
+      provideSettings(value) { settingsValue = { ...DEFAULT_SETTINGS, ...value }; publishSettings(); },
       completions,
       fetchCalls,
       rpcCalls,

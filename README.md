@@ -86,8 +86,8 @@ Supports light and dark themes, a compact mini mode, and configuration through D
 
 | Component | Requirement |
 |---|---|
-| DeepSeek Harness | v0.5.8 tested with `0.2.2-rc.5`, `0.2.2-rc.4`, and `0.1.0-rc.7`; see the [validation record](docs/validation-v0.5.8.zh.md) for test coverage |
-| Node.js | Plugin: `^22.19.0` or `>=24.0.0`; DSH 0.2.2 rc hosts require `>=24.9.0` |
+| DeepSeek Harness | v0.5.9 targets `0.3.0-rc.1` and `0.3.0-rc.2` and retains support for older hosts |
+| Node.js | DSH 0.3.0-rc.2 from npm requires `^24.22.3` or `>=26.13.1` |
 | DSH profile | `web`; headless profiles do not provide the UI |
 | pnpm | Available from the command line |
 
