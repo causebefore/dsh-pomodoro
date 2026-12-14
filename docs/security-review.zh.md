@@ -74,8 +74,8 @@ node lib/bin.js --full <本仓库路径>
 | `fs/node-module` 和 `cred/access` | `lib/focus-stats.js` | 只放行创建插件目录的 `mkdirSync` 导入和读取旧宿主 `DSH_HOME` 的固定语句。新版优先使用 `profileContext.home` |
 | `exfil-secrets`：credential-style 名称 | `lib/index.js` `describe({ redactSecrets: true })` | 参数名是宿主 settings API 的脱敏开关，该文件零网络代码 |
 | `obfuscation`：base64 解码 | `lib/client.js` `COMPLETION_SOUND_BASE64` + `atob` | 内嵌完成提示音，9.6KB MP3（ID3 头校验），WebAudio 本地播放，无网络 |
-| `exfil-combo`：读凭据+网络请求 | 全目录组合判定 | 跨文件拼接的产物：凭据词来自上一条参数名，网络代码位于 vendor/测试，发布文件内不存在该组合 |
-| 短标识符 / 大量 high | `vendor/react*.production.min.js` | 本地调试台依赖（`debug.html` 配套），不随 npm 发布 |
+| `exfil-combo`：读凭据+网络请求 | 全目录组合判定 | 检查扫描器是否将 `redactSecrets` 参数名与测试或本地调试依赖中的网络调用合并判定 |
+| 短标识符 / 大量 high | `vendor/react*.production.min.js` | 仅在维护者的本地调试目录中使用，Git 忽略该目录，npm 包也不包含这些文件 |
 | `exfil-secrets` | `.github/workflows/*.yml` | GitHub Actions 的 `secrets.*` 引用，属 CI 标准写法，不随 npm 发布 |
 | `ast/unsafe-vm-context` | `test/helpers/client-harness.mjs` | 测试桩用 vm 模拟宿主 Loader，不随 npm 发布 |
 

@@ -1,11 +1,9 @@
 # Third-Party Notices
 
-The offline debug harness redistributes React and ReactDOM 18.3.1 in:
+## React and ReactDOM
 
-- `vendor/react.production.min.js`
-- `vendor/react-dom.production.min.js`
-
-These files retain their upstream license headers and are excluded from the npm package. React is licensed as follows:
+Tests use React. The optional local debug page uses React and ReactDOM 18.3.1.
+The npm package bundles neither library. Both use the following license.
 
 ```text
 MIT License
