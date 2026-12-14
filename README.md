@@ -171,9 +171,10 @@ On newer hosts, saving and clearing each use one atomic update. A concurrent cha
 
 ### Completion feedback
 
-- **In-app DSH reminder:** Always enabled. It appears when a focus or break phase ends naturally, even if the Pomodoro panel is closed, and indicates whether the next phase started automatically.
+- **In-app DSH reminder:** When a phase ends naturally, DSH shows a reminder even if the panel is closed. Select **Start break**, **Start long break**, or **Start focus** in the reminder to begin the next phase. If the phase starts automatically, the reminder shows what started.
 - **Sound:** Off by default. After enabling and saving it, each naturally completed phase plays the sound three times. **Preview** works without saving first.
 - **System notification:** Off by default. When enabling it for the first time, allow notifications in the browser prompt and then select **Save**. Notifications are sent only while the DSH page is in the background or does not have focus.
+- **Test notification:** Select **Test notification** under **Reminders** to request a silent notification without enabling or saving background notifications. Clicking a system notification asks DSH to come to the foreground and opens the Pomodoro panel.
 
 When every DSH page is closed, the browser cannot play the sound or send a notification at the exact deadline. The next DSH launch restores the timer and settles and reports the expired active phase once.
 
