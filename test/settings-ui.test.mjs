@@ -90,3 +90,22 @@ test("通知请求失败：恢复按钮并保持关闭", async (t) => {
   assert.equal(ui.button("action.save").props.disabled, true);
   assert.match(JSON.stringify(ui.view.toJSON()), /notice.notification.requestFailed/);
 });
+
+test("长休息间隔限制在 1 到 12，保存后可清除并恢复默认值", async (t) => {
+  const ui = await mountSettings(t);
+  const number = (id) => ui.view.root.findByProps({ id: "dsh-pomodoro-" + id });
+  const edit = (id, value) => act(() => number(id).props.onChange({ target: { value } }));
+  const click = (key) => act(async () => { ui.button(key).props.onClick(); await ui.environment.flush(); });
+  edit("longBreakEvery", "13");
+  await click("action.save");
+  assert.equal(ui.tab.mutations.length, 0);
+  assert.match(JSON.stringify(ui.view.toJSON()), /notice\.validation\.interval/);
+  edit("longBreakEvery", "2");
+  edit("longBreak-minutes", "20");
+  await click("action.save");
+  assert.equal(ui.tab.api.settings.getSnapshot().value.longBreakMinutes, 20);
+  assert.equal(ui.tab.api.settings.getSnapshot().value.longBreakEvery, 2);
+  await click("action.clear");
+  assert.equal(number("longBreak-minutes").props.value, "15");
+  assert.equal(number("longBreakEvery").props.value, "4");
+});
