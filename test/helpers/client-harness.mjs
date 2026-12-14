@@ -336,7 +336,7 @@ export function createSharedEnvironment(initialNow = 100000) {
     };
     const ctx = {
       get(name) {
-        return { slots, locale, connection,
+        return { slots, locale, connection, layout: options.layout,
           ...options.modernSettings ? {
             configForms: { get(id) {
               if (id !== "ui-pomodoro") throw new Error(`Unexpected entry: ${id}`);
@@ -384,7 +384,10 @@ export function createSharedEnvironment(initialNow = 100000) {
     new vm.Script(CLIENT_SOURCE, { filename: "lib/client.js" }).runInContext(context);
     const clientModule = loadedModule.factory((name) => {
       if (name === "react") return options.react ?? {};
-      if (name === "@deepseek-ai/dsh-client-ui-primitives") return { Button: "button", Input: "input", Modal: "dialog", Toast() {} };
+      if (name === "@deepseek-ai/dsh-client-ui-primitives") return {
+        Button: "button", Input: "input", Modal: "dialog", Toast() {},
+        Tooltip: ({ children }) => children,
+      };
       throw new Error(`Unexpected client dependency: ${name}`);
     });
     clientModule.apply(ctx);

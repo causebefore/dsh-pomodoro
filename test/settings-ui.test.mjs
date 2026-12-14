@@ -31,6 +31,23 @@ test("设置未变时禁用保存，只在调整时长时提示生效时间", as
   assert.doesNotMatch(JSON.stringify(ui.view.toJSON()), /settings\.nextPhase/);
 });
 
+test("无效时长在对应输入框下提示，修正后解除关联并显示生效说明", async (t) => {
+  const ui = await mountSettings(t);
+  const input = () => ui.view.root.findByProps({ id: "dsh-pomodoro-break-minutes" });
+  const edit = (value) => act(() => input().props.onChange({ target: { value } }));
+  edit("0");
+  act(() => ui.button("action.save").props.onClick());
+  const error = ui.view.root.findByProps({ role: "alert" });
+  assert.equal(input().props["aria-invalid"], true);
+  assert.equal(input().props["aria-describedby"], error.props.id);
+  assert.equal(ui.focus().props["aria-invalid"], undefined);
+  assert.equal(ui.tab.mutations.length, 0);
+  edit("8");
+  assert.equal(ui.view.root.findAllByProps({ role: "alert" }).length, 0);
+  assert.equal(input().props["aria-describedby"], undefined);
+  assert.match(JSON.stringify(ui.view.toJSON()), /settings\.nextPhase/);
+});
+
 test("新版设置不可用时不再声称远程浏览器不支持持久化", async (t) => {
   const ui = await mountSettings(t, { isLoopback: false, settingsUnavailable: true });
   const rendered = JSON.stringify(ui.view.toJSON());
