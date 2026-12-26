@@ -41,28 +41,28 @@
     <th align="center">深色主题</th>
   </tr>
   <tr>
-    <td align="center"><img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-light.png" alt="浅色主题下的番茄钟浮动面板" width="280"></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-dark.png" alt="深色主题下的番茄钟浮动面板" width="280"></td>
+    <td align="center"><img src="https://cdn.jsdelivr.net/gh/causebefore/dsh-pomodoro@main/docs/images/pomodoro-light.png" alt="浅色主题下的番茄钟浮动面板" width="280"></td>
+    <td align="center"><img src="https://cdn.jsdelivr.net/gh/causebefore/dsh-pomodoro@main/docs/images/pomodoro-dark.png" alt="深色主题下的番茄钟浮动面板" width="280"></td>
   </tr>
 </table>
 
 ### 迷你模式
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-mini.png" alt="只显示阶段、倒计时和主要控制的迷你番茄钟" width="240">
+  <img src="https://cdn.jsdelivr.net/gh/causebefore/dsh-pomodoro@main/docs/images/pomodoro-mini.png" alt="只显示阶段、倒计时和主要控制的迷你番茄钟" width="240">
 </p>
 
 ### 专注热力图与项目统计
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-stats-light.png" alt="浅色主题下的专注统计，展示近 365 天的热力图和各项目、会话的专注时长" width="800">
+  <img src="https://cdn.jsdelivr.net/gh/causebefore/dsh-pomodoro@main/docs/images/pomodoro-stats-light.png" alt="浅色主题下的专注统计，展示近 365 天的热力图和各项目、会话的专注时长" width="800">
 </p>
 
 <details>
 <summary>深色主题专注统计</summary>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-stats-dark.png" alt="深色主题下的专注统计，展示近 365 天的热力图和各项目、会话的专注时长" width="800">
+  <img src="https://cdn.jsdelivr.net/gh/causebefore/dsh-pomodoro@main/docs/images/pomodoro-stats-dark.png" alt="深色主题下的专注统计，展示近 365 天的热力图和各项目、会话的专注时长" width="800">
 </p>
 
 </details>
@@ -70,14 +70,14 @@
 ### 设置页面
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-settings-light-zh.jpg" alt="DSH 插件详情页中的番茄钟设置，浅色主题" width="800">
+  <img src="https://cdn.jsdelivr.net/gh/causebefore/dsh-pomodoro@main/docs/images/pomodoro-settings-light-zh.jpg" alt="DSH 插件详情页中的番茄钟设置，浅色主题" width="800">
 </p>
 
 <details>
 <summary>深色主题设置页面</summary>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-settings-dark-zh.jpg" alt="深色主题下的番茄钟插件设置" width="800">
+  <img src="https://cdn.jsdelivr.net/gh/causebefore/dsh-pomodoro@main/docs/images/pomodoro-settings-dark-zh.jpg" alt="深色主题下的番茄钟插件设置" width="800">
 </p>
 
 </details>
