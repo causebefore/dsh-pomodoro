@@ -41,28 +41,28 @@ Preview the timer, mini mode, focus statistics, and plugin settings in DSH.
     <th align="center">Dark theme</th>
   </tr>
   <tr>
-    <td align="center"><img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-light-en.png" alt="Pomodoro floating panel in the light theme" width="280"></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-dark-en.png" alt="Pomodoro floating panel in the dark theme" width="280"></td>
+    <td align="center"><img src="https://cdn.jsdelivr.net/gh/causebefore/dsh-pomodoro@main/docs/images/pomodoro-light-en.png" alt="Pomodoro floating panel in the light theme" width="280"></td>
+    <td align="center"><img src="https://cdn.jsdelivr.net/gh/causebefore/dsh-pomodoro@main/docs/images/pomodoro-dark-en.png" alt="Pomodoro floating panel in the dark theme" width="280"></td>
   </tr>
 </table>
 
 ### Mini mode
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-mini-en.png" alt="Mini Pomodoro panel showing only the phase, countdown, and primary control" width="240">
+  <img src="https://cdn.jsdelivr.net/gh/causebefore/dsh-pomodoro@main/docs/images/pomodoro-mini-en.png" alt="Mini Pomodoro panel showing only the phase, countdown, and primary control" width="240">
 </p>
 
 ### Focus calendar and project breakdown
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-stats-light-en.png" alt="Focus statistics in the light theme showing a 365-day calendar and time by project and session" width="800">
+  <img src="https://cdn.jsdelivr.net/gh/causebefore/dsh-pomodoro@main/docs/images/pomodoro-stats-light-en.png" alt="Focus statistics in the light theme showing a 365-day calendar and time by project and session" width="800">
 </p>
 
 <details>
 <summary>Focus statistics in the dark theme</summary>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-stats-dark-en.png" alt="Focus statistics in the dark theme showing a 365-day calendar and time by project and session" width="800">
+  <img src="https://cdn.jsdelivr.net/gh/causebefore/dsh-pomodoro@main/docs/images/pomodoro-stats-dark-en.png" alt="Focus statistics in the dark theme showing a 365-day calendar and time by project and session" width="800">
 </p>
 
 </details>
@@ -70,14 +70,14 @@ Preview the timer, mini mode, focus statistics, and plugin settings in DSH.
 ### Settings
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-settings-light-en.jpg" alt="Pomodoro settings in the DSH plugin detail page, light theme" width="800">
+  <img src="https://cdn.jsdelivr.net/gh/causebefore/dsh-pomodoro@main/docs/images/pomodoro-settings-light-en.jpg" alt="Pomodoro settings in the DSH plugin detail page, light theme" width="800">
 </p>
 
 <details>
 <summary>Settings in the dark theme</summary>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/causebefore/dsh-pomodoro/main/docs/images/pomodoro-settings-dark-en.jpg" alt="Pomodoro plugin settings in the dark theme" width="800">
+  <img src="https://cdn.jsdelivr.net/gh/causebefore/dsh-pomodoro@main/docs/images/pomodoro-settings-dark-en.jpg" alt="Pomodoro plugin settings in the dark theme" width="800">
 </p>
 
 </details>
